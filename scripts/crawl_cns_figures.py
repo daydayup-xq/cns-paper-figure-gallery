@@ -12,6 +12,7 @@ Uses only official APIs and publisher/PMC CDNs (no HTML scraping behind CAPTCHAs
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import io
@@ -1071,7 +1072,8 @@ def discover_openalex_paginated(
     flt = f"primary_location.source.issn:{issn_filter},{oa_filter},publication_year:{year}"
     if require_pmcid:
         flt += ",has_pmcid:true"
-    sort_by = "cited_by_count:desc" if year < 2026 else "publication_date:desc"
+    cur_yr = datetime.now(timezone.utc).year
+    sort_by = "cited_by_count:desc" if year < cur_yr else "publication_date:desc"
     collected: list[dict[str, Any]] = []
     page = 1
     while len(collected) < target_count:
@@ -1346,6 +1348,7 @@ def main() -> int:
     parser.add_argument("--years", nargs="+", type=int, default=[cur_yr, cur_yr - 1, cur_yr - 2])
     parser.add_argument("--families", nargs="+", default=["nature", "science", "cell"])
     parser.add_argument("--merge", action="store_true", help="Merge newly crawled figures with existing data/figures.json")
+    parser.add_argument("--max-new", type=int, default=0, help="Max new figures to add per run (0 = fall back to --target-total)")
     parser.add_argument("--target-total", type=int, default=3100, help="Target total figures when stopping early (0 = unlimited)")
     parser.add_argument("--flagship-per-year", type=int, default=0, help="Override flagship quota per journal/year")
     parser.add_argument("--subjournal-per-year", type=int, default=0, help="Override subjournal quota per batch/year")
@@ -1442,95 +1445,153 @@ def main() -> int:
                 seen_dois.add(doi)
                 candidates.append((matched_j, w, yr))
 
-    # Order candidates strictly Flagship -> Major Sub-journals -> Minor OA within each family,
-    # round-robin interleaved across journals inside each tier
-    by_family: dict[str, list[tuple[dict[str, Any], dict[str, Any], int]]] = {}
+    # Strict tier-first ordering (flagship -> subjournal -> oa-series), round-robin across families & journals
+    by_tier_family: dict[tuple[str, str], list[tuple[dict[str, Any], dict[str, Any], int]]] = {}
     for c in candidates:
-        fam = c[0]["family"]
-        by_family.setdefault(fam, []).append(c)
+        by_tier_family.setdefault((c[0]["tier"], c[0]["family"]), []).append(c)
 
-    ordered_by_family: dict[str, list[tuple[dict[str, Any], dict[str, Any], int]]] = {}
-    for fam, fam_cands in by_family.items():
-        fam_ordered: list[tuple[dict[str, Any], dict[str, Any], int]] = []
-        for tier_name in ("flagship", "subjournal", "oa-series"):
-            tier_cands = [c for c in fam_cands if c[0]["tier"] == tier_name]
-            if tier_cands:
-                fam_ordered.extend(interleave_tier_candidates(tier_cands))
-        ordered_by_family[fam] = fam_ordered
+    ordered_by_tier: dict[str, list[tuple[dict[str, Any], dict[str, Any], int]]] = {}
+    for tier_name in ("flagship", "subjournal", "oa-series"):
+        fam_lists: list[list[tuple[dict[str, Any], dict[str, Any], int]]] = []
+        for fam in args.families:
+            raw_list = by_tier_family.get((tier_name, fam), [])
+            if raw_list:
+                fam_lists.append(interleave_tier_candidates(raw_list))
+        tier_ordered: list[tuple[dict[str, Any], dict[str, Any], int]] = []
+        idx_in_fam = 0
+        while True:
+            added = False
+            for lst in fam_lists:
+                if idx_in_fam < len(lst):
+                    tier_ordered.append(lst[idx_in_fam])
+                    added = True
+            if not added:
+                break
+            idx_in_fam += 1
+        ordered_by_tier[tier_name] = tier_ordered
 
-    ordered_candidates = [c for fam in ordered_by_family for c in ordered_by_family[fam]]
-    print(f"Discovered {len(ordered_candidates)} new candidate OA works (Flagships first).", flush=True)
+    tier_cand_counts = {t: len(ordered_by_tier[t]) for t in ("flagship", "subjournal", "oa-series")}
+    total_candidates = sum(tier_cand_counts.values())
+    print(
+        f"Discovered {total_candidates} new candidate OA works "
+        f"(flagship={tier_cand_counts['flagship']}, subjournal={tier_cand_counts['subjournal']}, "
+        f"oa-series={tier_cand_counts['oa-series']}).",
+        flush=True,
+    )
 
-    # Pre-fetch Elsevier PIIs via NCBI esummary.fcgi (PMID -> PII) with Crossref fallback
-    cell_items: list[tuple[str, str]] = [
-        (
-            (w.get("doi") or "").replace("https://doi.org/", "").strip(),
-            ((w.get("ids") or {}).get("pmid") or "").rstrip("/").split("/")[-1],
+    if args.max_new > 0:
+        needed = args.max_new
+    elif args.target_total > 0:
+        needed = max(0, args.target_total - len(existing_by_doi))
+    else:
+        needed = total_candidates
+
+    if needed == 0:
+        print(
+            f"Target already reached (existing={len(existing_by_doi)}, needed=0); nothing new to crawl.",
+            flush=True,
         )
-        for j, w, _yr in ordered_candidates
-        if j["family"] == "cell"
-    ]
-    pii_cache: dict[str, str] = {}
-    if cell_items:
-        t_pii = time.time()
-        pii_cache = prefetch_cell_piis(cell_items, crossref_workers=2)
-        print(f"Pre-fetched {len(pii_cache)}/{len(cell_items)} Cell Press PIIs in {time.time() - t_pii:.1f}s.", flush=True)
+        write_outputs(journals_cfg, list(existing_by_doi.values()))
+        return 0
 
     t0 = time.time()
     resolved_items: list[tuple[dict[str, Any], bytes]] = []
-    needed = max(0, args.target_total - len(existing_by_doi)) if args.target_total > 0 else len(ordered_candidates)
-
-    # Resolve each requested family cleanly (preserving Flagship > Major Sub-journal > Minor OA within each family)
-    active_fams = [f for f in args.families if ordered_by_family.get(f)]
-    fam_count = max(1, len(active_fams))
-    chunk_size = 240
+    resolved_by_tier: Counter[str] = Counter()
+    pii_cache: dict[str, str] = {}
     checked_total = 0
+    last_ckpt_count = 0
 
-    for fam_idx, fam in enumerate(active_fams):
-        remaining_needed = max(0, needed - len(resolved_items))
-        if remaining_needed == 0:
+    for tier_name in ("flagship", "subjournal", "oa-series"):
+        if len(resolved_items) >= needed:
             break
-        remaining_fams = fam_count - fam_idx
-        fam_quota = remaining_needed // remaining_fams if remaining_fams > 1 else remaining_needed
-        fam_target_resolved = len(resolved_items) + fam_quota
-        fam_cands = ordered_by_family[fam]
-        print(f"Resolving family '{fam}' ({len(fam_cands)} candidates, quota {fam_quota})...", flush=True)
+        tier_cands = ordered_by_tier.get(tier_name) or []
+        if not tier_cands:
+            continue
 
-        for start in range(0, len(fam_cands), chunk_size):
-            if len(resolved_items) >= fam_target_resolved:
+        remaining_needed = needed - len(resolved_items)
+        prefetch_cap = max(remaining_needed * 4, 400)
+        tier_cell_items: list[tuple[str, str]] = []
+        for j, w, _yr in tier_cands:
+            if j["family"] != "cell":
+                continue
+            doi_str = (w.get("doi") or "").replace("https://doi.org/", "").strip()
+            if not doi_str or doi_str.lower() in pii_cache:
+                continue
+            pmid_str = ((w.get("ids") or {}).get("pmid") or "").rstrip("/").split("/")[-1]
+            tier_cell_items.append((doi_str, pmid_str))
+            if len(tier_cell_items) >= prefetch_cap:
                 break
-            batch = fam_cands[start : start + chunk_size]
-            with ThreadPoolExecutor(max_workers=args.workers) as pool:
-                futs = [
-                    pool.submit(resolve_candidate, cand, start + i, pii_cache, fast_captions)
-                    for i, cand in enumerate(batch)
-                ]
-                for fut in as_completed(futs):
-                    checked_total += 1
-                    try:
-                        res = fut.result()
-                        if res is not None:
-                            resolved_items.append(res)
-                    except Exception:
-                        pass
+
+        if tier_cell_items:
+            t_pii = time.time()
+            tier_piis = prefetch_cell_piis(tier_cell_items, crossref_workers=2)
+            pii_cache.update(tier_piis)
             print(
-                f"  [{fam}] Progress: {checked_total}/{len(ordered_candidates)} checked, {len(resolved_items)} new resolved "
+                f"[{tier_name}] Pre-fetched {len(tier_piis)}/{len(tier_cell_items)} Cell Press PIIs in {time.time() - t_pii:.1f}s.",
+                flush=True,
+            )
+
+        print(
+            f"Resolving tier '{tier_name}' ({len(tier_cands)} candidates, remaining quota {remaining_needed})...",
+            flush=True,
+        )
+        pos = 0
+        while pos < len(tier_cands) and len(resolved_items) < needed:
+            rem = needed - len(resolved_items)
+            batch_size = min(120, max(args.workers, rem * 2))
+            batch = tier_cands[pos : pos + batch_size]
+            batch_results: list[tuple[dict[str, Any], bytes] | None] = [None] * len(batch)
+            with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                fut_to_idx = {
+                    pool.submit(resolve_candidate, cand, pos + i, pii_cache, fast_captions): i
+                    for i, cand in enumerate(batch)
+                }
+                for fut in as_completed(fut_to_idx):
+                    checked_total += 1
+                    i = fut_to_idx[fut]
+                    try:
+                        batch_results[i] = fut.result()
+                    except Exception:
+                        batch_results[i] = None
+            pos += len(batch)
+
+            for res in batch_results:
+                if res is None:
+                    continue
+                resolved_items.append(res)
+                resolved_by_tier[tier_name] += 1
+                if len(resolved_items) >= needed:
+                    break
+
+            print(
+                f"  [{tier_name}] Progress: {checked_total}/{total_candidates} checked, "
+                f"{len(resolved_items)}/{needed} new resolved "
                 f"(total ~{len(existing_by_doi) + len(resolved_items)}) [{time.time() - t0:.1f}s]",
                 flush=True,
             )
-            if len(resolved_items) >= 400 and (len(resolved_items) % 400 < chunk_size):
+            if len(resolved_items) < needed and len(resolved_items) - last_ckpt_count >= 250:
+                last_ckpt_count = len(resolved_items)
                 ckpt_figs = hydrate_dimensions_and_palettes(resolved_items)
                 merged_map = dict(existing_by_doi)
                 for f in ckpt_figs:
-                    merged_map[f["doi"].strip().lower()] = f
+                    k = f["doi"].strip().lower()
+                    if k not in merged_map:
+                        merged_map[k] = f
                 write_outputs(journals_cfg, list(merged_map.values()))
 
-    print(f"Resolved {len(resolved_items)} new valid main figures in {time.time() - t0:.1f}s. Finalizing palettes...", flush=True)
+    print(
+        f"Resolved {len(resolved_items)} new valid main figures in {time.time() - t0:.1f}s "
+        f"(flagship={resolved_by_tier['flagship']}, subjournal={resolved_by_tier['subjournal']}, "
+        f"oa-series={resolved_by_tier['oa-series']}). Finalizing palettes...",
+        flush=True,
+    )
     new_figures = hydrate_dimensions_and_palettes(resolved_items)
 
     merged_by_doi = dict(existing_by_doi)
     for f in new_figures:
-        merged_by_doi[f["doi"].strip().lower()] = f
+        k = f["doi"].strip().lower()
+        if k not in merged_by_doi:
+            merged_by_doi[k] = f
     all_figures = list(merged_by_doi.values())
 
     write_outputs(journals_cfg, all_figures)

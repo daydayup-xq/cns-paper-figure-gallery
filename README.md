@@ -220,12 +220,12 @@ cd cns-paper-figure-gallery
 # 方式一：本地 HTTP 服务预览（或直接双击打开 index.html）
 python -m http.server 8080
 
-# 方式二：增量采集最近三年 Open Access CNS 主图（需 requests、pillow）
-python -X utf8 scripts/crawl_cns_figures.py --merge --target-total 5500 --workers 32
+# 方式二：增量采集最近三年 Open Access CNS 主图（每次最多新增 500 篇，正刊与大子刊优先；需 requests、pillow）
+python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 32
 python -X utf8 scripts/validate_gallery.py
 ```
 
-- **每月自动更新**：仓库内置 [`.github/workflows/update-figures.yml`](.github/workflows/update-figures.yml) 与 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)，每月 1 日 03:00 UTC（北京时间 11:00）自动增量采集最新 OA 主图并发布新版 **GitHub Pages**。
+- **每月自动更新**：仓库内置 [`.github/workflows/update-figures.yml`](.github/workflows/update-figures.yml) 与 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)，每月 1 日 03:00 UTC（北京时间 11:00）自动增量采集最多 500 篇最新 OA 主图（正刊与核心大子刊优先）并发布新版 **GitHub Pages**。
 
 ## 🗃️ 仓库结构
 

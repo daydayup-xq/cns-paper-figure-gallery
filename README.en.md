@@ -220,12 +220,12 @@ cd cns-paper-figure-gallery
 # Option 1: Serve locally (or double-click index.html directly)
 python -m http.server 8080
 
-# Option 2: Incrementally harvest recent 3-year OA figures (requires requests & pillow)
-python -X utf8 scripts/crawl_cns_figures.py --merge --target-total 5500 --workers 32
+# Option 2: Incrementally harvest recent 3-year OA figures (up to 500 new figures/run, flagship & major sub-journals first; requires requests & pillow)
+python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 32
 python -X utf8 scripts/validate_gallery.py
 ```
 
-- **Monthly Automated Updates**: Built-in GitHub Actions ([`update-figures.yml`](.github/workflows/update-figures.yml) & [`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) automatically crawl newly published OA figures on the 1st of each month (03:00 UTC) and redeploy GitHub Pages.
+- **Monthly Automated Updates**: Built-in GitHub Actions ([`update-figures.yml`](.github/workflows/update-figures.yml) & [`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) automatically harvest up to 500 new OA figures on the 1st of each month (03:00 UTC), prioritizing flagships and major sub-journals, and redeploy GitHub Pages.
 
 ## 🗃️ Repository Structure
 
