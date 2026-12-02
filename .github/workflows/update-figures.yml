@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "0 3 1 * *"
   workflow_dispatch:
+    inputs:
+      max_new:
+        description: "Max new figures to crawl (0 = unlimited)"
+        required: false
+        default: "500"
+      journals:
+        description: "Optional space-separated journal slugs (e.g. nature)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -27,7 +36,17 @@ jobs:
       - name: Install dependencies
         run: pip install requests pillow
       - name: Crawl latest 3 years of OA CNS figures
-        run: python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 24
+        env:
+          INPUT_MAX_NEW: ${{ github.event.inputs.max_new }}
+          INPUT_JOURNALS: ${{ github.event.inputs.journals }}
+        run: |
+          ARGS="--merge --workers 24"
+          MAX_NEW="${INPUT_MAX_NEW:-500}"
+          ARGS="$ARGS --max-new $MAX_NEW"
+          if [ -n "${INPUT_JOURNALS}" ]; then
+            ARGS="$ARGS --journals ${INPUT_JOURNALS}"
+          fi
+          python -X utf8 scripts/crawl_cns_figures.py $ARGS
       - name: Build static Agent API
         run: python -X utf8 scripts/build_agent_api.py --no-sync-js
       - name: Validate dataset

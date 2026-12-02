@@ -734,9 +734,11 @@ def resolve_nature_figure(
     highres_url = f"https://media.springernature.com/full/springer-static/image/art%3A{doi_enc}/MediaObjects/{jcode}_{full_year}_{artnum}_Fig1_HTML.png"
     try:
         r = sess.get(thumb_url, timeout=6)
-        if r.status_code != 200 or len(r.content) < 4000:
+        content = r.content
+        is_image = content.startswith(b"\x89PNG") or content.startswith(b"\xff\xd8")
+        if r.status_code != 200 or len(content) < 4000 or not is_image:
             return None
-        img_bytes = r.content
+        img_bytes = content
     except Exception:
         return None
 
@@ -1067,17 +1069,25 @@ def discover_openalex_paginated(
     target_count: int = 200,
     oa_filter: str = "open_access.is_oa:true",
     require_pmcid: bool = False,
+    work_type: str = "",
+    doi_prefix: str = "",
+    max_pages: int = 25,
 ) -> list[dict[str, Any]]:
     issn_filter = "|".join(issns)
-    flt = f"primary_location.source.issn:{issn_filter},{oa_filter},publication_year:{year}"
+    flt_parts = [f"primary_location.source.issn:{issn_filter}", f"publication_year:{year}"]
+    if oa_filter:
+        flt_parts.append(oa_filter)
+    if work_type:
+        flt_parts.append(f"type:{work_type}")
     if require_pmcid:
-        flt += ",has_pmcid:true"
+        flt_parts.append("has_pmcid:true")
+    flt = ",".join(flt_parts)
     cur_yr = datetime.now(timezone.utc).year
     sort_by = "cited_by_count:desc" if year < cur_yr else "publication_date:desc"
     collected: list[dict[str, Any]] = []
     page = 1
-    while len(collected) < target_count:
-        per_page = min(200, max(25, target_count - len(collected)))
+    while len(collected) < target_count and page <= max_pages:
+        per_page = 200 if doi_prefix else min(200, max(25, target_count - len(collected)))
         params = {
             "filter": flt,
             "sort": sort_by,
@@ -1096,7 +1106,25 @@ def discover_openalex_paginated(
             batch = r.json().get("results", [])
             if not batch:
                 break
-            collected.extend(batch)
+            if doi_prefix:
+                pref = doi_prefix.lower()
+                skip_prefixes = (
+                    "Author Correction",
+                    "Publisher Correction",
+                    "Retraction Note",
+                    "Editorial Expression",
+                    "Addendum:",
+                )
+                for w in batch:
+                    w_doi = (w.get("doi") or "").replace("https://doi.org/", "").strip().lower()
+                    if not w_doi.startswith(pref):
+                        continue
+                    w_title = clean_text(w.get("title") or "")
+                    if w_title.startswith(skip_prefixes):
+                        continue
+                    collected.append(w)
+            else:
+                collected.extend(batch)
             if len(batch) < per_page:
                 break
             page += 1
@@ -1180,7 +1208,14 @@ def resolve_candidate(
     ]
     best_loc = work.get("best_oa_location") or {}
     oa_info = work.get("open_access") or {}
-    lic = (best_loc.get("license") or oa_info.get("oa_status") or "open-access").upper()
+    raw_lic = (best_loc.get("license") or "").strip()
+    oa_status = (oa_info.get("oa_status") or "").strip().lower() or "oa"
+    if raw_lic:
+        lic = raw_lic.upper()
+    elif oa_status == "closed":
+        lic = "PUBLISHER"
+    else:
+        lic = oa_status.upper()
     if lic == "CC-BY":
         lic = "CC BY 4.0"
 
@@ -1294,11 +1329,19 @@ def interleave_tier_candidates(
     items: list[tuple[dict[str, Any], dict[str, Any], int]],
 ) -> list[tuple[dict[str, Any], dict[str, Any], int]]:
     """Order within a (family, tier) bucket by round-robin across journals, newest & most cited first."""
+    cur_yr = datetime.now(timezone.utc).year
     by_journal: dict[str, list[tuple[dict[str, Any], dict[str, Any], int]]] = {}
     for c in items:
         by_journal.setdefault(c[0]["slug"], []).append(c)
     for slug in by_journal:
-        by_journal[slug].sort(key=lambda c: (-int(c[2]), -int(c[1].get("cited_by_count") or 0)))
+        by_journal[slug].sort(
+            key=lambda c: (
+                int(c[2]),
+                str(c[1].get("publication_date") or "") if int(c[2]) >= cur_yr else "",
+                int(c[1].get("cited_by_count") or 0),
+            ),
+            reverse=True,
+        )
 
     slugs = sorted(by_journal.keys(), key=lambda s: len(by_journal[s]), reverse=True)
     ordered: list[tuple[dict[str, Any], dict[str, Any], int]] = []
@@ -1347,6 +1390,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Crawl Open Access CNS recent-3-year main figures")
     parser.add_argument("--years", nargs="+", type=int, default=[cur_yr, cur_yr - 1, cur_yr - 2])
     parser.add_argument("--families", nargs="+", default=["nature", "science", "cell"])
+    parser.add_argument("--journals", nargs="+", default=[], help="Optional journal slugs filter (e.g., nature)")
     parser.add_argument("--merge", action="store_true", help="Merge newly crawled figures with existing data/figures.json")
     parser.add_argument("--max-new", type=int, default=0, help="Max new figures to add per run (0 = fall back to --target-total)")
     parser.add_argument("--target-total", type=int, default=3100, help="Target total figures when stopping early (0 = unlimited)")
@@ -1360,7 +1404,11 @@ def main() -> int:
     fast_captions = not args.full_captions
     journals_cfg = json.loads(JOURNALS_PATH.read_text(encoding="utf-8"))
     target_families = set(args.families)
-    journals: list[dict[str, Any]] = [j for j in journals_cfg["journals"] if j["family"] in target_families]
+    target_journals = {s.strip().lower() for s in args.journals if s.strip()}
+    journals: list[dict[str, Any]] = [
+        j for j in journals_cfg["journals"]
+        if j["family"] in target_families and (not target_journals or j["slug"].lower() in target_journals)
+    ]
 
     issn_map: dict[str, dict[str, Any]] = {}
     title_map: dict[str, dict[str, Any]] = {}
@@ -1400,31 +1448,41 @@ def main() -> int:
     tier_order = {"flagship": 0, "subjournal": 1, "oa-series": 2}
     ordered_groups = sorted(grouped.items(), key=lambda kv: (tier_order.get(kv[0][0], 9), kv[0][1], kv[0][2]))
 
-    batches: list[tuple[list[dict[str, Any]], int, str, bool]] = []
+    batches: list[tuple[list[dict[str, Any]], int, str, bool, str, str]] = []
     for (tier, fam, slug_or_disc), jlist in ordered_groups:
         chunk_step = 4 if fam == "cell" else 8
         for i in range(0, len(jlist), chunk_step):
             chunk = jlist[i : i + chunk_step]
+            work_type = ""
+            doi_prefix = ""
             if tier == "flagship":
-                default_q = 400 if fam == "nature" else (350 if fam == "cell" else 300)
+                if fam == "nature":
+                    default_q = 1500
+                    oa_filter = ""
+                    work_type = "article"
+                    doi_prefix = "10.1038/s41586-"
+                else:
+                    default_q = 350 if fam == "cell" else 300
+                    oa_filter = "open_access.is_oa:true"
                 quota = args.flagship_per_year or default_q
             elif tier == "subjournal":
                 default_q = 240 if fam == "cell" else 200
                 quota = args.subjournal_per_year or default_q
+                oa_filter = "open_access.oa_status:gold|hybrid|diamond" if fam == "nature" else "open_access.is_oa:true"
             else:
                 default_q = 260 if fam == "science" else (140 if fam == "cell" else 150)
                 quota = args.oa_series_per_year or default_q
+                oa_filter = "open_access.oa_status:gold|hybrid|diamond" if fam == "nature" else "open_access.is_oa:true"
 
-            oa_filter = "open_access.oa_status:gold|hybrid|diamond" if fam == "nature" else "open_access.is_oa:true"
             require_pmcid = fam == "science"
-            batches.append((chunk, quota, oa_filter, require_pmcid))
+            batches.append((chunk, quota, oa_filter, require_pmcid, work_type, doi_prefix))
 
     sess = make_session()
     candidates: list[tuple[dict[str, Any], dict[str, Any], int]] = []
     seen_dois: set[str] = set(existing_by_doi.keys())
 
-    print(f"Discovering Open Access CNS papers ({len(batches)} groups x {len(args.years)} years)...", flush=True)
-    for jlist, quota, oa_filter, require_pmcid in batches:
+    print(f"Discovering CNS papers ({len(batches)} groups x {len(args.years)} years)...", flush=True)
+    for jlist, quota, oa_filter, require_pmcid, work_type, doi_prefix in batches:
         issns: list[str] = []
         for j in jlist:
             issns.extend(j["issn"])
@@ -1436,6 +1494,8 @@ def main() -> int:
                 target_count=quota,
                 oa_filter=oa_filter,
                 require_pmcid=require_pmcid,
+                work_type=work_type,
+                doi_prefix=doi_prefix,
             )
             for w in works:
                 doi = (w.get("doi") or "").replace("https://doi.org/", "").strip().lower()
