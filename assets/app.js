@@ -501,6 +501,10 @@
     });
   }
 
+  function getPubDateKey(fig) {
+    return String(fig.pub_date || `${fig.year || 0}-01-01`);
+  }
+
   function applyFilters() {
     const q = state.q.trim().toLowerCase();
     const tierOrder = { flagship: 0, subjournal: 1, "oa-series": 2 };
@@ -521,15 +525,15 @@
 
     list.sort((a, b) => {
       if (state.sort === "tier") {
-        return (tierOrder[a.tier] - tierOrder[b.tier]) || (b.year - a.year) || (b.citations - a.citations);
+        return (tierOrder[a.tier] - tierOrder[b.tier]) || getPubDateKey(b).localeCompare(getPubDateKey(a)) || ((b.citations || 0) - (a.citations || 0));
       }
       if (state.sort === "citations") {
-        return (b.citations - a.citations) || (b.year - a.year);
+        return ((b.citations || 0) - (a.citations || 0)) || getPubDateKey(b).localeCompare(getPubDateKey(a));
       }
       if (state.sort === "title") {
         return a.title.localeCompare(b.title);
       }
-      return (b.year - a.year) || (tierOrder[a.tier] - tierOrder[b.tier]) || (b.citations - a.citations);
+      return getPubDateKey(b).localeCompare(getPubDateKey(a)) || (tierOrder[a.tier] - tierOrder[b.tier]) || ((b.citations || 0) - (a.citations || 0));
     });
 
     state.filtered = list;
@@ -620,7 +624,7 @@
         <span class="card-journal-pill" title="${escapeHtml(fig.journal)}">
           <span class="journal-bar bar-${fig.family}"></span>
           <span class="card-journal-name">${escapeHtml(fig.journal_short || fig.journal)}</span>
-          <span class="card-year">${fig.year}</span>
+          <span class="card-year" title="${escapeHtml(fig.pub_date || String(fig.year))}">${escapeHtml(fig.pub_date ? fig.pub_date.slice(0, 7) : String(fig.year))}</span>
         </span>
         <span class="card-header-right">
           ${flagshipPill}
