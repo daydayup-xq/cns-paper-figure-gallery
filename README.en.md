@@ -5,7 +5,7 @@
 <img src="docs/banner.png" alt="CNS Paper Figure Gallery Banner" width="920">
 
 # 🎨 CNS Paper Figure Gallery
-### Figure 1 & Graphical Abstract inspiration from Cell, Nature, and Science journals · All Disciplines · 2024–2026
+### Figure 1 & Graphical Abstract inspiration from Cell, Nature, and Science journals · All Disciplines · Monthly Updated
 
 ### 💖 Sponsorship and resource support
 
@@ -16,13 +16,16 @@ Individuals and organizations are welcome to support ongoing figure curation, au
 **♡ Support the author: [Jump to WeChat Pay QR](#-support-the-author) · Online Support Page: [support.html](https://daydayup-xq.github.io/cns-paper-figure-gallery/support.html)**
 
 [![Website](https://img.shields.io/website?down_color=lightgrey&label=Gallery&up_color=blue&up_message=online&url=https://daydayup-xq.github.io/cns-paper-figure-gallery/)](https://daydayup-xq.github.io/cns-paper-figure-gallery/)
-![Figures](https://img.shields.io/badge/figures-5%2C270-orange)
-![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-2134%C2%B72484%C2%B7652-gold)
+<!-- AUTO:BADGES:START -->
+![Figures](https://img.shields.io/badge/figures-8%2C270-orange)
+![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-4661%C2%B72957%C2%B7652-gold)
+[![Curated Palettes](https://img.shields.io/badge/curated%20palettes-10-teal)](#-static-agent-api-beta)
 ![Journals](https://img.shields.io/badge/journals-Cell%C2%B7Nature%C2%B7Science%20(68)-purple)
 ![Years](https://img.shields.io/badge/years-2024--2026-success)
+<!-- AUTO:BADGES:END -->
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](scripts/crawl_cns_figures.py)
 [![License: MIT](https://img.shields.io/badge/code%20license-MIT-green.svg)](LICENSE)
-[![Images license](https://img.shields.io/badge/images-CC%20BY%20%2F%20PMC%20OA-yellow.svg)](#-%EF%B8%8F-copyright)
+[![Images license](https://img.shields.io/badge/images-Official%20CDN%20%2F%20OA-yellow.svg)](#-%EF%B8%8F-copyright)
 ![Last commit](https://img.shields.io/github/last-commit/daydayup-xq/cns-paper-figure-gallery)
 ![Stars](https://img.shields.io/github/stars/daydayup-xq/cns-paper-figure-gallery?style=social)
 
@@ -74,47 +77,49 @@ Thanks to our sponsor partner supporting scientific writing and figure creation 
 
 ---
 
-**CNS Paper Figure Gallery** indexes **5,270 Open Access** main figures (`Figure 1` and `Graphical Abstract`) from the three flagships — **Cell, Nature, and Science** — plus **65 specialty & OA sub-journals** published between **2024 and 2026**. It is designed as a visual layout and color-palette reference for researchers, not a paper ranking. Every card links to the original DOI / PMC article and includes publisher family, journal tier, discipline, visual pattern, and an extracted 5-color palette.
+**CNS Paper Figure Gallery** continuously curates main figures (`Figure 1` and `Graphical Abstract`) from recent articles published in the three flagships — **Cell, Nature, and Science** — plus **65 specialty & OA sub-journals** (live counts and per-journal breakdown are shown in the badges above and [📊 Dataset Scale](#-dataset-scale)). It is designed as a visual layout and color-palette reference for researchers, not a paper ranking. Every card links to the original DOI / PMC article and includes publisher family, journal tier, discipline, visual pattern, and an extracted 5-color palette.
 
 - **Compact Top-Bar Filter Console**: Designed for fast top-to-bottom browsing with clickable `All · Cell · Nature · Science · ★ Flagships` stat pills in the header, `/` quick-search focus + one-click topic chips (`CRISPR`, `Single-cell`, `Perovskite`, `Diffusion`, `Cryo-EM`, `Quantum`), a 68-journal selector, active filter breadcrumb tags, and a collapsible filter drawer bar to maximize gallery viewport space.
-- **Full-Width Multi-View Gallery**: Switch seamlessly between **`Masonry`**, **`Grid`**, and high-density **`Compact Wall`** views, sorted flagship-first or by year, citations, or title.
+- **Full-Width Multi-View Gallery**: Switch seamlessly between **`Masonry`**, **`Grid`**, and high-density **`Compact Wall`** views, sorted **flagships first + newest date** by default, or by citations or title.
 - **Clean Editorial Cards & Instant Palette Bar**: Each card features a publisher-accented header bar (`Cell` emerald / `Nature` crimson / `Science` blue) and `Fig. 1 / GA` tag completely above the figure canvas so plots are never occluded, plus a 5-segment palette bar with 1-click HEX and `Py` export.
 - **Lightbox Inspector**: Inspect high-resolution figures with `🔍 1:1` zoom toggle, `←` / `→` keyboard navigation, `Esc` to close, full dimensions & caption, **Python / R / CSS** palette export, **Copy BibTeX**, and direct **DOI / PMC** links.
 - **Bilingual (中 / EN), Themes & Shareable URLs**: Instant Chinese/English toggle, Light/Dark modes, and live URL query sync (e.g., `?family=cell&tier=flagship&y=2026`).
-- **100% Open Access Official CDNs**: Images link directly to Elsevier, Springer Nature, and AWS Open Data `pmc-oa-opendata` with complete DOI, PMCID, and license attribution.
+- **Official Publisher & PMC CDNs**: Full coverage of *Nature* flagship research articles alongside Open Access coverage across *Cell*, *Science*, and sub-journals; all figures link directly to Elsevier, Springer Nature, and AWS Open Data `pmc-oa-opendata` CDNs with complete DOI, PMCID, and source attribution.
 
 ---
 
 ## 📊 Dataset Scale
 
-Currently indexing **5,270** Open Access figures from **2024–2026**, covering all **68 / 68** curated CNS flagship and sub-journals:
+<!-- AUTO:SCALE:START -->
+Currently indexing **8,270** figures from **2024–2026** (full *Nature* flagship coverage + Open Access across *Cell*, *Science*, and sub-journals), covering all **68 / 68** curated CNS flagship and sub-journals (last updated `2026-12-02`):
 
 | Publisher Family | 2024 | 2025 | 2026 | Total Figures | ★ Flagships | Major Sub-journals | Broad OA Sub-journals |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 🟢 **Cell Press** | 365 | 481 | 973 | **1,819** | 884 | 905 (21 titles) | 30 (*iScience* / *Cell Rep*) |
-| 🔴 **Nature Portfolio** | 467 | 634 | 1,534 | **2,635** | 1,100 | 1,505 (36 titles) | 30 (*Nat Commun*) |
-| 🔵 **Science Family** | 277 | 293 | 246 | **816** | 150 | 74 (4 titles) | 592 (*Sci Adv*) |
-| **Total** | **1,109** | **1,408** | **2,753** | **5,270** | **2,134** | **2,484** | **652** |
+| 🟢 **Cell Press** | 389 | 541 | 1,110 | **2,040** | 888 | 1,122 (21 titles) | 30 (*iScience* / *Cell Rep*) |
+| 🔴 **Nature Portfolio** | 1,185 | 1,726 | 2,502 | **5,413** | 3,622 | 1,761 (36 titles) | 30 (*Nat Commun*) |
+| 🔵 **Science Family** | 277 | 293 | 247 | **817** | 151 | 74 (4 titles) | 592 (*Sci Adv*) |
+| **Total** | **1,851** | **2,560** | **3,859** | **8,270** | **4,661** | **2,957** | **652** |
 
 ### Breakdown by Discipline
 
 | Discipline | Count | Share | Scope & Quick Link |
 |---|---:|---:|---|
-| 🧬 **Life Sciences & Biomedical** (`bio-med`) | **3,090** | 58.6% | Structural biology, immunology, oncology, neuroscience, clinical & single-cell studies · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=bio-med) |
-| ⚛️ **Physics, Optics & Engineering** (`phys-eng`) | **596** | 11.3% | Quantum computing, photonics, flexible electronics, robotics, astronomy · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=phys-eng) |
-| ⚡ **Energy, Earth & Environment** (`energy-env`) | **466** | 8.8% | Batteries, photovoltaics, electrocatalysis, climate & sustainability · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=energy-env) |
-| 🧪 **Materials, Chemistry & Nano** (`mat-chem`) | **465** | 8.8% | Catalysis, synthesis, MOFs/COFs, polymers, nanoscience & device chemistry · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=mat-chem) |
-| 🤖 **AI & Computational Science** (`ai-comp`) | **446** | 8.5% | Foundation models, AI4Science, bioinformatics pipelines & scientific ML · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=ai-comp) |
-| 🌐 **Interdisciplinary & Society** (`inter-soc`) | **207** | 3.9% | Human behavior, mental health, urban systems & interdisciplinary science · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=inter-soc) |
+| 🧬 **Life Sciences & Biomedical** (`bio-med`) | **4,693** | 56.7% | Structural biology, immunology, oncology, neuroscience, clinical & single-cell studies · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=bio-med) |
+| ⚛️ **Physics, Optics & Engineering** (`phys-eng`) | **1,163** | 14.1% | Quantum computing, photonics, flexible electronics, robotics, astronomy · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=phys-eng) |
+| 🧪 **Materials, Chemistry & Nano** (`mat-chem`) | **802** | 9.7% | Catalysis, synthesis, MOFs/COFs, polymers, nanoscience & device chemistry · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=mat-chem) |
+| ⚡ **Energy, Earth & Environment** (`energy-env`) | **791** | 9.6% | Batteries, photovoltaics, electrocatalysis, climate & sustainability · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=energy-env) |
+| 🤖 **AI & Computational Science** (`ai-comp`) | **523** | 6.3% | Foundation models, AI4Science, bioinformatics pipelines & scientific ML · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=ai-comp) |
+| 🌐 **Interdisciplinary & Society** (`inter-soc`) | **298** | 3.6% | Human behavior, mental health, urban systems & interdisciplinary science · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=inter-soc) |
 
 <details>
 <summary>📚 <strong>Expand to view all 68 covered journals</strong></summary>
 
-- **🟢 Cell Press (24 titles · 1,819 figures)**: *Cell* (884) · *Patterns* (103) · *Cancer Cell* (72) · *Cell Reports Medicine* (61) · *Immunity* (51) · *Cell Genomics* (50) · *Cell Systems* (50) · *Molecular Cell* (50) · *Neuron* (49) · *Cell Stem Cell* (46) · *Current Biology* (46) · *Cell Chemical Biology* (45) · *Med* (43) · *Cell Host & Microbe* (41) · *Developmental Cell* (40) · *Cell Metabolism* (37) · *Structure* (33) · *Device* (28) · *iScience* (28) · *Joule* (21) · *Chem* (18) · *Matter* (11) · *One Earth* (10) · *Cell Reports* (2)
-- **🔴 Nature Portfolio (38 titles · 2,635 figures)**: *Nature* (1,100) · *Nature Methods* (126) · *Nature Medicine* (106) · *Nature Physics* (91) · *Nature Human Behaviour* (81) · *Nature Machine Intelligence* (67) · *Nature Chemistry* (60) · *Nature Aging* (53) · *Nature Astronomy* (49) · *Nature Mental Health* (49) · *Nature Ecology & Evolution* (48) · *Nature Genetics* (48) · *Nature Structural & Molecular Biology* (47) · *Nature Chemical Biology* (46) · *Nature Geoscience* (46) · *Nature Photonics* (46) · *Nature Climate Change* (40) · *Nature Materials* (39) · *Nature Microbiology* (38) · *Nature Nanotechnology* (36) · *Nature Plants* (36) · *Nature Communications* (30) · *Nature Cities* (29) · *Nature Cancer* (28) · *Nature Sustainability* (28) · *Nature Computational Science* (27) · *Nature Neuroscience* (27) · *Nature Cell Biology* (26) · *Nature Cardiovascular Research* (25) · *Nature Energy* (25) · *Nature Electronics* (22) · *Nature Catalysis* (21) · *Nature Synthesis* (21) · *Nature Biotechnology* (18) · *Nature Food* (18) · *Nature Immunology* (17) · *Nature Water* (13) · *Nature Biomedical Engineering* (8)
-- **🔵 Science Family (6 titles · 816 figures)**: *Science Advances* (592) · *Science* (150) · *Science Translational Medicine* (35) · *Science Immunology* (31) · *Science Signaling* (7) · *Science Robotics* (1)
+- **🟢 Cell Press (24 titles · 2,040 figures)**: *Cell* (888) · *Patterns* (107) · *Cancer Cell* (82) · *Cell Reports Medicine* (78) · *Cell Systems* (67) · *Molecular Cell* (67) · *Immunity* (66) · *Cell Genomics* (65) · *Neuron* (64) · *Current Biology* (62) · *Cell Chemical Biology* (60) · *Cell Stem Cell* (60) · *Med* (57) · *Cell Host & Microbe* (56) · *Developmental Cell* (53) · *Cell Metabolism* (43) · *Structure* (35) · *Chem* (30) · *Device* (28) · *iScience* (28) · *Joule* (21) · *Matter* (11) · *One Earth* (10) · *Cell Reports* (2)
+- **🔴 Nature Portfolio (38 titles · 5,413 figures)**: *Nature* (3,622) · *Nature Methods* (133) · *Nature Medicine* (109) · *Nature Physics* (100) · *Nature Human Behaviour* (89) · *Nature Machine Intelligence* (76) · *Nature Chemistry* (68) · *Nature Aging* (58) · *Nature Mental Health* (57) · *Nature Astronomy* (56) · *Nature Genetics* (56) · *Nature Structural & Molecular Biology* (55) · *Nature Ecology & Evolution* (54) · *Nature Photonics* (54) · *Nature Chemical Biology* (52) · *Nature Geoscience* (52) · *Nature Materials* (46) · *Nature Climate Change* (45) · *Nature Microbiology* (45) · *Nature Nanotechnology* (45) · *Nature Plants* (42) · *Nature Cities* (37) · *Nature Computational Science* (34) · *Nature Neuroscience* (34) · *Nature Sustainability* (34) · *Nature Energy* (33) · *Nature Cancer* (31) · *Nature Cardiovascular Research* (31) · *Nature Cell Biology* (31) · *Nature Electronics* (31) · *Nature Catalysis* (30) · *Nature Communications* (30) · *Nature Synthesis* (30) · *Nature Biotechnology* (27) · *Nature Food* (25) · *Nature Immunology* (25) · *Nature Water* (21) · *Nature Biomedical Engineering* (15)
+- **🔵 Science Family (6 titles · 817 figures)**: *Science Advances* (592) · *Science* (151) · *Science Translational Medicine* (35) · *Science Immunology* (31) · *Science Signaling* (7) · *Science Robotics* (1)
 
 </details>
+<!-- AUTO:SCALE:END -->
 
 ---
 
@@ -122,13 +127,15 @@ Currently indexing **5,270** Open Access figures from **2024–2026**, covering 
 
 Pattern tags classify figures by visual communication structure rather than research topic alone:
 
+<!-- AUTO:PATTERNS:START -->
 | Pattern Tag | Count | Description & Best Use Case | Filter Link |
 |---|---:|---|---|
-| 🎯 `graphical-abstract` | **433** | Single-panel visual overview summarizing key findings (including Cell Press `fx1` graphics) | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=graphical-abstract) |
-| 🔬 `mechanism` | **757** | Molecular pathways, catalytic cycles, cellular or neural signaling schematics | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
-| 📐 `pipeline` | **554** | Experimental workflows, computational architectures, model training pipelines | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
-| 🧩 `multipanel` | **2,875** | Classic multi-panel (`a/b/c/d`) composite Figure 1 blending schematics and key plots | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
-| 🗺️ `characterization` | **651** | Cryo-EM structures, spatial transcriptomics atlases, microscopy & global maps | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
+| 🎯 `graphical-abstract` | **481** | Single-panel visual overview summarizing key findings (including Cell Press `fx1` graphics) | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=graphical-abstract) |
+| 🔬 `mechanism` | **1,133** | Molecular pathways, catalytic cycles, cellular or neural signaling schematics | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
+| 📐 `pipeline` | **686** | Experimental workflows, computational architectures, model training pipelines | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
+| 🧩 `multipanel` | **5,073** | Classic multi-panel (`a/b/c/d`) composite Figure 1 blending schematics and key plots | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
+| 🗺️ `characterization` | **897** | Cryo-EM structures, spatial transcriptomics atlases, microscopy & global maps | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
+<!-- AUTO:PATTERNS:END -->
 
 ---
 
@@ -220,19 +227,20 @@ cd cns-paper-figure-gallery
 # Option 1: Serve locally (or double-click index.html directly)
 python -m http.server 8080
 
-# Option 2: Incrementally harvest recent 3-year OA figures (up to 500 new figures/run, flagship & major sub-journals first; requires requests & pillow)
+# Option 2: Incrementally harvest recent 3-year CNS figures (full Nature flagship + OA sub-journals, up to 500 new figures/run, flagship & major sub-journals first; requires requests & pillow)
 python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 32
+python -X utf8 scripts/sync_readme_stats.py
 python -X utf8 scripts/validate_gallery.py
 ```
 
-- **Monthly Automated Updates**: Built-in GitHub Actions ([`update-figures.yml`](.github/workflows/update-figures.yml) & [`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) automatically harvest up to 500 new OA figures on the 1st of each month (03:00 UTC), prioritizing flagships and major sub-journals, and redeploy GitHub Pages.
+- **Monthly Automated Updates**: Built-in GitHub Actions ([`update-figures.yml`](.github/workflows/update-figures.yml) & [`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) automatically harvest up to 500 new CNS figures on the 1st of each month (03:00 UTC) with flagships and major sub-journals prioritized, synchronize `README.md` / `README.en.md` statistics, and redeploy GitHub Pages.
 
 ## 🗃️ Repository Structure
 
 ```text
 ├── index.html                  # Main gallery (top filter bar, multi-view gallery, Lightbox, Palette Studio, Support modal)
 ├── support.html                # Bilingual standalone support & sponsor partner page
-├── README.md / README.en.md    # Chinese & English documentation
+├── README.md / README.en.md    # Chinese & English documentation (stats blocks auto-synced)
 ├── api/v1/
 │   ├── index.json              # Lightweight curated Agent discovery index
 │   ├── curated.json            # Full curated Agent dataset bundle
@@ -245,33 +253,34 @@ python -X utf8 scripts/validate_gallery.py
 │   └── wechat-pay.jpg          # Author's WeChat Pay QR code
 ├── data/
 │   ├── journals.json           # 68 curated CNS journal definitions & discipline mappings
-│   └── figures.json            # Authoritative 5,270-figure metadata index (with optional palette_curated)
+│   └── figures.json            # Authoritative full figure metadata index (monthly updated, with optional palette_curated)
 ├── docs/                       # Hero poster & sponsor partner banners
 ├── scripts/
 │   ├── crawl_cns_figures.py    # OpenAlex + NCBI E-Utilities + official CDN harvesting pipeline
 │   ├── build_agent_api.py      # Deterministic generator for /api/v1/ and assets/figures.js
-│   └── validate_gallery.py     # Integrity, Agent API, dimension, palette & static-asset validator
+│   ├── sync_readme_stats.py    # Deterministic README badge & table synchronizer from data/figures.json
+│   └── validate_gallery.py     # Integrity, Agent API, README sync, dimension & asset validator
 └── .github/workflows/          # Pages deployment & monthly auto-update workflows
 ```
 
 ## ⚠️ Copyright
 
-Paper metadata comes from [OpenAlex](https://openalex.org/) and [NCBI E-Utilities](https://www.ncbi.nlm.nih.gov/books/NBK25500/). Figures are linked directly from Elsevier (`ars.els-cdn.com`), Springer Nature (`media.springernature.com`), and AWS Open Data `pmc-oa-opendata` (`pmc-oa-opendata.s3.amazonaws.com`). Copyright remains with the original authors and publishers under each paper's respective CC BY / Open Access license; all site code is licensed under the [MIT License](LICENSE).
+Paper metadata comes from [OpenAlex](https://openalex.org/) and [NCBI E-Utilities](https://www.ncbi.nlm.nih.gov/books/NBK25500/). No figure images are hosted in this repository; all figures link directly to official publisher CDNs at Elsevier (`ars.els-cdn.com`), Springer Nature (`media.springernature.com`), and AWS Open Data `pmc-oa-opendata` (`pmc-oa-opendata.s3.amazonaws.com`). Copyright remains with the original authors and publishers for non-commercial scholarly study and layout inspiration: Open Access articles retain their respective CC BY / OA licenses, while non-OA *Nature* flagship entries link directly to official publisher figure previews and original DOIs. All site code is licensed under the [MIT License](LICENSE).
 
 ## 📌 Citation
 
 ```bibtex
 @misc{cns_paper_figure_gallery,
-  title  = {CNS Paper Figure Gallery: An All-Discipline Open Access Gallery of Figure 1 and Graphical Abstracts from Cell, Nature, and Science (2024--2026)},
+  title  = {CNS Paper Figure Gallery: An All-Discipline Gallery of Figure 1 and Graphical Abstracts from Cell, Nature, and Science},
   year   = {2026},
   url    = {https://github.com/daydayup-xq/cns-paper-figure-gallery}
 }
 ```
 
 <details>
-<summary><strong>🖼️ Selected Showcase (2026 Cell · Nature · Science Highlights)</strong></summary>
+<summary><strong>🖼️ Selected Showcase (Cell · Nature · Science Highlights)</strong></summary>
 
-Browse all 5,270 figures on the [Live Gallery](https://daydayup-xq.github.io/cns-paper-figure-gallery/). Click any paper title to open the publisher DOI:
+Browse the full continuously updated collection on the [Live Gallery](https://daydayup-xq.github.io/cns-paper-figure-gallery/). Click any paper title to open the publisher DOI:
 
 | <a href="https://doi.org/10.1016/j.cell.2026.01.026"><img src="https://ars.els-cdn.com/content/image/1-s2.0-S0092867426001133-gr1.jpg" width="230"></a><br><sub><strong>Cell</strong> (2026) · <a href="https://doi.org/10.1016/j.cell.2026.01.026">PLANeT: Understanding and leveraging the genome of land plants for a sustainable future</a></sub> | <a href="https://doi.org/10.1038/s41586-025-09064-1"><img src="https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fs41586-025-09064-1/MediaObjects/41586_2025_9064_Fig1_HTML.png" width="230"></a><br><sub><strong>Nature</strong> (2026) · <a href="https://doi.org/10.1038/s41586-025-09064-1">Tracing the spread of Germanic languages using ancient genomics</a></sub> | <a href="https://doi.org/10.1126/science.adx4174"><img src="https://pmc-oa-opendata.s3.amazonaws.com/PMC12850507.1/nihms-2134378-f0001.jpg" width="230"></a><br><sub><strong>Science</strong> (2026) · <a href="https://doi.org/10.1126/science.adx4174">Inherited resilience to clonal hematopoiesis by modifying stem cell RNA regulation</a></sub> |
 |---|---|---|

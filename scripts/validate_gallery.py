@@ -11,6 +11,12 @@ import re
 import sys
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import sync_readme_stats  # noqa: E402
+
 DATA_DIR = ROOT_DIR / "data"
 ASSETS_DIR = ROOT_DIR / "assets"
 API_V1_DIR = ROOT_DIR / "api" / "v1"
@@ -46,6 +52,7 @@ def main() -> int:
     required_files = [
         ROOT_DIR / "index.html",
         ROOT_DIR / "README.md",
+        ROOT_DIR / "README.en.md",
         ROOT_DIR / "LICENSE",
         ROOT_DIR / ".nojekyll",
         ASSETS_DIR / "style.css",
@@ -223,6 +230,17 @@ def main() -> int:
                 item_payload = json.loads(ip.read_text(encoding="utf-8"))
                 if item_payload != cur_by_id.get(cid):
                     errors.append(f"api/v1/items/{cid}.json differs from api/v1/curated.json entry")
+
+    # Verify README.md and README.en.md stats blocks match data/figures.json
+    try:
+        stale_readmes = sync_readme_stats.sync_readmes(check=True)
+        if stale_readmes:
+            errors.append(
+                f"README stats out of sync ({', '.join(stale_readmes)}); "
+                "run: python -X utf8 scripts/sync_readme_stats.py"
+            )
+    except ValueError as exc:
+        errors.append(f"README stats sync check failed: {exc}")
 
     print("=== Gallery Validation Summary ===")
     print(f"Total figures : {len(figures)}")

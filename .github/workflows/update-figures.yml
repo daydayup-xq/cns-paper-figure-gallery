@@ -1,4 +1,4 @@
-name: Monthly Update OA CNS Figures
+name: Monthly Update CNS Figures
 
 on:
   schedule:
@@ -35,7 +35,7 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install requests pillow
-      - name: Crawl latest 3 years of OA CNS figures
+      - name: Crawl latest 3 years of CNS figures
         env:
           INPUT_MAX_NEW: ${{ github.event.inputs.max_new }}
           INPUT_JOURNALS: ${{ github.event.inputs.journals }}
@@ -49,14 +49,16 @@ jobs:
           python -X utf8 scripts/crawl_cns_figures.py $ARGS
       - name: Build static Agent API
         run: python -X utf8 scripts/build_agent_api.py --no-sync-js
+      - name: Sync README statistics
+        run: python -X utf8 scripts/sync_readme_stats.py
       - name: Validate dataset
         run: python -X utf8 scripts/validate_gallery.py
       - name: Commit updated dataset
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/figures.json assets/figures.js api/
-          git diff --cached --quiet || git commit -m "chore: monthly update OA CNS paper figures"
+          git add data/figures.json assets/figures.js api/ README.md README.en.md
+          git diff --cached --quiet || git commit -m "chore: monthly update CNS paper figures and README stats"
           git push
 
   deploy:
