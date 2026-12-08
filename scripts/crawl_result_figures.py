@@ -564,15 +564,34 @@ def main() -> int:
         by_family[fam].append(fig)
 
     for fam in by_family:
-        by_family[fam].sort(
-            key=lambda f: (
-                -tier_rank.get(f.get("tier", ""), 9),
-                1 if (f.get("pmcid") or "").strip() else 0,
-                str(f.get("pub_date") or f"{f.get('year', 0)}-01-01"),
-                int(f.get("citations") or 0),
-            ),
-            reverse=True,
-        )
+        interleaved_fam: list[dict[str, Any]] = []
+        for tier_name in ("flagship", "subjournal", "oa-series"):
+            by_journal: dict[str, list[dict[str, Any]]] = {}
+            for f in by_family[fam]:
+                if f.get("tier") == tier_name:
+                    by_journal.setdefault(f.get("journal_slug", ""), []).append(f)
+            for slug in by_journal:
+                by_journal[slug].sort(
+                    key=lambda f: (
+                        1 if (f.get("pmcid") or "").strip() else 0,
+                        str(f.get("pub_date") or f"{f.get('year', 0)}-01-01"),
+                        int(f.get("citations") or 0),
+                    ),
+                    reverse=True,
+                )
+            slugs = sorted(by_journal.keys(), key=lambda s: (-len(by_journal[s]), s))
+            idx = 0
+            while True:
+                added = False
+                for s in slugs:
+                    lst = by_journal[s]
+                    if idx < len(lst):
+                        interleaved_fam.append(lst[idx])
+                        added = True
+                if not added:
+                    break
+                idx += 1
+        by_family[fam] = interleaved_fam
 
     fam_caps = {
         "nature": args.nature_cap if args.nature_cap > 0 else 10**9,

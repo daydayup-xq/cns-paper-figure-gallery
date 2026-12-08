@@ -47,8 +47,8 @@ jobs:
             ARGS="$ARGS --journals ${INPUT_JOURNALS}"
           fi
           python -X utf8 scripts/crawl_cns_figures.py $ARGS
-      - name: Crawl flagship experimental result figures (Fig. 2-4)
-        run: python -X utf8 scripts/crawl_result_figures.py --merge --max-new 300 --workers 24
+      - name: Crawl flagship & major sub-journal result figures (Fig. 2-4)
+        run: python -X utf8 scripts/crawl_result_figures.py --merge --tiers flagship subjournal --max-new 300 --workers 24
       - name: Build static Agent API
         run: python -X utf8 scripts/build_agent_api.py --no-sync-js
       - name: Build frontend bundles

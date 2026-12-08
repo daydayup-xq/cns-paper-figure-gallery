@@ -18,7 +18,7 @@ Individuals and organizations are welcome to support ongoing figure curation, au
 [![Website](https://img.shields.io/website?down_color=lightgrey&label=Gallery&up_color=blue&up_message=online&url=https://daydayup-xq.github.io/cns-paper-figure-gallery/)](https://daydayup-xq.github.io/cns-paper-figure-gallery/)
 <!-- AUTO:BADGES:START -->
 ![Hero Figures](https://img.shields.io/badge/hero%20figures-8%2C270-orange)
-[![Result Figures](https://img.shields.io/badge/result%20plates-2%2C378-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
+[![Result Figures](https://img.shields.io/badge/result%20plates-4%2C778-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
 ![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-4661%C2%B72957%C2%B7652-gold)
 [![Curated Palettes](https://img.shields.io/badge/curated%20palettes-10-teal)](#-static-agent-api-beta)
 ![Journals](https://img.shields.io/badge/journals-Cell%C2%B7Nature%C2%B7Science%20(68)-purple)
@@ -78,7 +78,7 @@ Thanks to our sponsor partner supporting scientific writing and figure creation 
 
 ---
 
-**CNS Paper Figure Gallery** continuously curates main **Hero Figures (`Figure 1` / `Graphical Abstract`)** and **Flagship Experimental Result Plates (`Fig. 2–4`)** from recent articles in **Cell, Nature, and Science** plus **65 specialty & OA sub-journals** (live counts and breakdowns are shown in the badges above and [📊 Dataset Scale](#-dataset-scale)). Every card links to the original DOI / PMC article with publisher family, journal tier, discipline, full-plate visual paradigm, and extracted 5-color palettes.
+**CNS Paper Figure Gallery** continuously curates main **Hero Figures (`Figure 1` / `Graphical Abstract`)** and **Flagship & Major Sub-journal Experimental Result Plates (`Fig. 2–4`)** from recent articles in **Cell, Nature, and Science** plus **65 specialty & OA sub-journals** (live counts and breakdowns are shown in the badges above and [📊 Dataset Scale](#-dataset-scale)). Every card links to the original DOI / PMC article with publisher family, journal tier, discipline, full-plate visual paradigm, and extracted 5-color palettes.
 
 - **Dual Sections + Sub-50ms Instant Boot**: Switch seamlessly between **`📐 Hero Figures (Fig. 1 / GA)`** and **`📊 Result Figures (Fig. 2–6)`**; powered by an ultra-light startup bundle (`boot.js`) and lazy-loaded compact tuple indices (`hero-index.js` / `results-index.js`) with O(N) zero-sort filtering and CSS `content-visibility: auto`.
 - **Compact Filter Console & Color-First Discovery**: Clickable `All · Cell · Nature · Science · ★ Flagships` stat pills, 6 one-click **Color Family swatches**, quick topic chips, 68-journal selector, **🎲 Inspire Me** shuffle mode, and active breadcrumb tags.
@@ -92,7 +92,7 @@ Thanks to our sponsor partner supporting scientific writing and figure creation 
 ## 📊 Dataset Scale
 
 <!-- AUTO:SCALE:START -->
-Currently indexing **8,270 Hero figures (Fig. 1 / GA)** and **2,378 Flagship Experimental Result plates (Fig. 2–4)** from **2024–2026** (full *Nature* flagship coverage + Open Access across *Cell*, *Science*, and sub-journals), covering all **68 / 68** curated CNS flagship and sub-journals (last updated `2026-12-08`):
+Currently indexing **8,270 Hero figures (Fig. 1 / GA)** and **4,778 Flagship & Major Sub-journal Experimental Result plates (Fig. 2–4)** from **2024–2026** (full *Nature* flagship coverage + Open Access across *Cell*, *Science*, and sub-journals), covering all **68 / 68** curated CNS flagship and sub-journals (last updated `2026-12-08`):
 
 | Publisher Family | 2024 | 2025 | 2026 | Total Figures | ★ Flagships | Major Sub-journals | Broad OA Sub-journals |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -101,17 +101,19 @@ Currently indexing **8,270 Hero figures (Fig. 1 / GA)** and **2,378 Flagship Exp
 | 🔵 **Science Family** | 277 | 293 | 247 | **817** | 151 | 74 (4 titles) | 592 (*Sci Adv*) |
 | **Total** | **1,851** | **2,560** | **3,859** | **8,270** | **4,661** | **2,957** | **652** |
 
-### Experimental Result Figures (Fig. 2–4 Flagship Plates)
+### Experimental Result Figures (Fig. 2–4 Flagship & Major Sub-journals)
+
+Indexing **2,378** flagship + **2,400** major sub-journal plates across **64** CNS titles:
 
 | Result Visual Paradigm | 🟢 Cell | 🔴 Nature | 🔵 Science | Total | Browse |
 |---|---:|---:|---:|---:|---|
-| 📈 **Quantitative & Benchmark** (`quantitative-benchmark`) | 210 | 395 | 122 | **727** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
-| 🧬 **Omics, Matrix & Network** (`omics-matrix`) | 203 | 168 | 85 | **456** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
-| 🔬 **Imaging & Characterization** (`imaging-characterization`) | 176 | 305 | 108 | **589** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
-| 🧊 **3D Structure & Conformation** (`structural-molecular`) | 26 | 72 | 61 | **159** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
-| 🗺️ **Spatial & Spatiotemporal** (`spatial-system`) | 50 | 150 | 16 | **216** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
-| ⚙️ **Mechanism & Theory Validation** (`mechanism-validation`) | 85 | 110 | 36 | **231** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
-| **Total** | **750** | **1,200** | **428** | **2,378** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
+| 📈 **Quantitative & Benchmark** (`quantitative-benchmark`) | 529 | 900 | 193 | **1,622** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
+| 🧬 **Omics, Matrix & Network** (`omics-matrix`) | 322 | 347 | 125 | **794** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
+| 🔬 **Imaging & Characterization** (`imaging-characterization`) | 406 | 630 | 156 | **1,192** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
+| 🧊 **3D Structure & Conformation** (`structural-molecular`) | 65 | 138 | 71 | **274** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
+| 🗺️ **Spatial & Spatiotemporal** (`spatial-system`) | 93 | 343 | 21 | **457** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
+| ⚙️ **Mechanism & Theory Validation** (`mechanism-validation`) | 185 | 190 | 64 | **439** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
+| **Total** | **1,600** | **2,548** | **630** | **4,778** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
 
 ### Breakdown by Discipline
 
@@ -242,13 +244,13 @@ python -m http.server 8080
 
 # Option 2: Incrementally harvest Hero & Result figures (requires requests & pillow)
 python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 32
-python -X utf8 scripts/crawl_result_figures.py --merge --max-new 300 --workers 24
+python -X utf8 scripts/crawl_result_figures.py --merge --tiers flagship subjournal --max-new 300 --workers 24
 python -X utf8 scripts/build_frontend_bundles.py
 python -X utf8 scripts/sync_readme_stats.py
 python -X utf8 scripts/validate_gallery.py
 ```
 
-- **Monthly Automated Updates**: Built-in GitHub Actions ([`update-figures.yml`](.github/workflows/update-figures.yml) & [`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) automatically harvest up to 500 new Hero figures and up to 300 flagship Result figures on the 1st of each month (03:00 UTC), rebuild the lightweight frontend bundles, synchronize `README.md` / `README.en.md` statistics, and redeploy GitHub Pages.
+- **Monthly Automated Updates**: Built-in GitHub Actions ([`update-figures.yml`](.github/workflows/update-figures.yml) & [`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) automatically harvest up to 500 new Hero figures and up to 300 flagship & major sub-journal Result figures on the 1st of each month (03:00 UTC), rebuild the lightweight frontend bundles, synchronize `README.md` / `README.en.md` statistics, and redeploy GitHub Pages.
 
 ## 🗃️ Repository Structure
 
@@ -271,11 +273,11 @@ python -X utf8 scripts/validate_gallery.py
 ├── data/
 │   ├── journals.json           # 68 curated CNS journals, visual paradigms & color families
 │   ├── figures.json            # Authoritative Hero figure metadata index (with optional palette_curated)
-│   └── result_figures.json     # Authoritative Experimental Result plates index (Fig. 2–4)
+│   └── result_figures.json     # Authoritative Flagship & Sub-journal Experimental Result plates (Fig. 2–4)
 ├── docs/                       # Hero poster & sponsor partner banners
 ├── scripts/
 │   ├── crawl_cns_figures.py    # OpenAlex + NCBI E-Utilities + official CDN Hero harvesting pipeline
-│   ├── crawl_result_figures.py # Flagship Fig. 2–4 result plates + PMC S3 JATS caption pipeline
+│   ├── crawl_result_figures.py # Flagship & sub-journal Fig. 2–4 result plates + PMC S3 JATS caption pipeline
 │   ├── build_agent_api.py      # Deterministic generator for /api/v1/
 │   ├── build_frontend_bundles.py # Generates boot.js, hero-index.js, results-index.js & 6-bit color masks
 │   ├── sync_readme_stats.py    # Deterministic README badge & table synchronizer from data/*.json

@@ -18,7 +18,7 @@
 [![Website](https://img.shields.io/website?down_color=lightgrey&label=Gallery&up_color=blue&up_message=online&url=https://daydayup-xq.github.io/cns-paper-figure-gallery/)](https://daydayup-xq.github.io/cns-paper-figure-gallery/)
 <!-- AUTO:BADGES:START -->
 ![Hero Figures](https://img.shields.io/badge/hero%20figures-8%2C270-orange)
-[![Result Figures](https://img.shields.io/badge/result%20plates-2%2C378-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
+[![Result Figures](https://img.shields.io/badge/result%20plates-4%2C778-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
 ![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-4661%C2%B72957%C2%B7652-gold)
 [![Curated Palettes](https://img.shields.io/badge/curated%20palettes-10-teal)](#-agent-静态接口beta)
 ![Journals](https://img.shields.io/badge/journals-Cell%C2%B7Nature%C2%B7Science%20(68)-purple)
@@ -78,7 +78,7 @@
 
 ---
 
-**CNS 顶刊论文主图灵感画廊**持续月更收录 **Cell、Nature、Science 三大正刊及 65 本高影响力学科专刊** 近年发表论文的 **论文主图（`Figure 1` / `GA`）与三大正刊实验结果大图（`Fig. 2–4`）**（最新总量与各期刊分布见上方徽章与 [📊 收录规模](#-收录规模)）。它是面向科研人员的构图与配色灵感索引，而不是论文评价排行。每张卡片直连原文 DOI / PMC，并自动标注出版体系、期刊级别、学科方向、整版视觉范式与实测 5 色色卡。
+**CNS 顶刊论文主图灵感画廊**持续月更收录 **Cell、Nature、Science 三大正刊及 65 本高影响力学科专刊** 近年发表论文的 **论文主图（`Figure 1` / `GA`）与正刊及核心大子刊实验结果大图（`Fig. 2–4`）**（最新总量与各期刊分布见上方徽章与 [📊 收录规模](#-收录规模)）。它是面向科研人员的构图与配色灵感索引，而不是论文评价排行。每张卡片直连原文 DOI / PMC，并自动标注出版体系、期刊级别、学科方向、整版视觉范式与实测 5 色色卡。
 
 - **双板块 + 秒开增量架构**：顶部一键切换 **`📐 论文主图 (Fig. 1 / GA)`** 与 **`📊 实验结果图 (Fig. 2–6)`**；前端通过超轻量首屏启动包（`boot.js`）与按需懒加载索引包（`hero-index.js` / `results-index.js`）实现毫秒级首屏渲染与零卡顿多维筛选。
 - **顶部一键筛选 & 按色系发现**：集成 `全部 · Cell · Nature · Science · ★正刊` 快捷点击胶囊、热门主题、**6 大色系圆点直筛**、68 本期刊下拉筛选、**🎲 随机灵感**洗牌发现与已选条件面包屑。
@@ -92,7 +92,7 @@
 ## 📊 收录规模
 
 <!-- AUTO:SCALE:START -->
-当前全库共收录 **8,270 张论文主图（Fig. 1 / GA）** 与 **2,378 张三大正刊实验结果大图（Fig. 2–4）**，涵盖 2024–2026 年（*Nature* 正刊全量 + 其余期刊 Open Access），覆盖配置中的全部 **68 本** CNS 正刊与子刊（数据更新于 `2026-12-08`）：
+当前全库共收录 **8,270 张论文主图（Fig. 1 / GA）** 与 **4,778 张正刊与核心大子刊实验结果大图（Fig. 2–4）**，涵盖 2024–2026 年（*Nature* 正刊全量 + 其余期刊 Open Access），覆盖配置中的全部 **68 本** CNS 正刊与子刊（数据更新于 `2026-12-08`）：
 
 | 出版体系 | 2024 | 2025 | 2026 | 主图合计 | ★ 三大正刊 | 核心专刊大子刊 | 综合 / 小子刊 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -101,17 +101,19 @@
 | 🔵 **Science Family** | 277 | 293 | 247 | **817** | 151 | 74（4 本） | 592（*Sci Adv*） |
 | **总计** | **1,851** | **2,560** | **3,859** | **8,270** | **4,661** | **2,957** | **652** |
 
-### 实验结果图（Fig. 2–4 正刊整版大图）
+### 实验结果图（Fig. 2–4 正刊与核心大子刊）
+
+收录正刊 **2,378 张** + 核心专刊大子刊 **2,400 张**，覆盖 **64 本** CNS 正刊与核心大子刊：
 
 | 结果图视觉范式 | 🟢 Cell | 🔴 Nature | 🔵 Science | 合计 | 直达浏览 |
 |---|---:|---:|---:|---:|---|
-| 📈 **定量统计与性能评测** (`quantitative-benchmark`) | 210 | 395 | 122 | **727** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
-| 🧬 **高维组学与矩阵网络** (`omics-matrix`) | 203 | 168 | 85 | **456** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
-| 🔬 **显微成像与材料表征** (`imaging-characterization`) | 176 | 305 | 108 | **589** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
-| 🧊 **三维结构与分子构象** (`structural-molecular`) | 26 | 72 | 61 | **159** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
-| 🗺️ **空间图谱与时空演化** (`spatial-system`) | 50 | 150 | 16 | **216** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
-| ⚙️ **机制验证与理论模型** (`mechanism-validation`) | 85 | 110 | 36 | **231** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
-| **总计** | **750** | **1,200** | **428** | **2,378** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
+| 📈 **定量统计与性能评测** (`quantitative-benchmark`) | 529 | 900 | 193 | **1,622** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
+| 🧬 **高维组学与矩阵网络** (`omics-matrix`) | 322 | 347 | 125 | **794** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
+| 🔬 **显微成像与材料表征** (`imaging-characterization`) | 406 | 630 | 156 | **1,192** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
+| 🧊 **三维结构与分子构象** (`structural-molecular`) | 65 | 138 | 71 | **274** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
+| 🗺️ **空间图谱与时空演化** (`spatial-system`) | 93 | 343 | 21 | **457** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
+| ⚙️ **机制验证与理论模型** (`mechanism-validation`) | 185 | 190 | 64 | **439** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
+| **总计** | **1,600** | **2,548** | **630** | **4,778** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
 
 ### 按学科方向划分
 
@@ -240,15 +242,15 @@ cd cns-paper-figure-gallery
 # 方式一：本地 HTTP 服务预览（或直接双击打开 index.html）
 python -m http.server 8080
 
-# 方式二：增量采集主图与正刊结果大图（需 requests、pillow）
+# 方式二：增量采集主图与正刊及核心大子刊结果大图（需 requests、pillow）
 python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 32
-python -X utf8 scripts/crawl_result_figures.py --merge --max-new 300 --workers 24
+python -X utf8 scripts/crawl_result_figures.py --merge --tiers flagship subjournal --max-new 300 --workers 24
 python -X utf8 scripts/build_frontend_bundles.py
 python -X utf8 scripts/sync_readme_stats.py
 python -X utf8 scripts/validate_gallery.py
 ```
 
-- **每月自动更新**：仓库内置 [`.github/workflows/update-figures.yml`](.github/workflows/update-figures.yml) 与 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)，每月 1 日 03:00 UTC（北京时间 11:00）自动增量采集最新 CNS 主图（最多 500 篇）与正刊结果大图（最多 300 张），同步重建前端秒开数据包、更新 `README.md` / `README.en.md` 统计数据并发布新版 **GitHub Pages**。
+- **每月自动更新**：仓库内置 [`.github/workflows/update-figures.yml`](.github/workflows/update-figures.yml) 与 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)，每月 1 日 03:00 UTC（北京时间 11:00）自动增量采集最新 CNS 主图（最多 500 篇）与正刊及核心大子刊结果大图（最多 300 张），同步重建前端秒开数据包、更新 `README.md` / `README.en.md` 统计数据并发布新版 **GitHub Pages**。
 
 ## 🗃️ 仓库结构
 
@@ -271,11 +273,11 @@ python -X utf8 scripts/validate_gallery.py
 ├── data/
 │   ├── journals.json           # 68 本 CNS 期刊、视觉范式与色系映射配置
 │   ├── figures.json            # 全量论文主图权威清单（含可选 palette_curated）
-│   └── result_figures.json     # 三大正刊实验结果大图权威清单（Fig. 2–4）
+│   └── result_figures.json     # 正刊与核心大子刊实验结果大图权威清单（Fig. 2–4）
 ├── docs/                       # 项目横幅与赞助伙伴视觉资产
 ├── scripts/
 │   ├── crawl_cns_figures.py    # OpenAlex + NCBI E-Utilities + 官方 CDN 主图采集管线
-│   ├── crawl_result_figures.py # 三大正刊 Fig. 2–4 实验结果图与 JATS XML 图注采集管线
+│   ├── crawl_result_figures.py # 正刊与大子刊 Fig. 2–4 实验结果图与 JATS XML 图注采集管线
 │   ├── build_agent_api.py      # 从 palette_curated 生成 /api/v1/
 │   ├── build_frontend_bundles.py # 生成 boot.js + hero-index.js + results-index.js 与 6-bit 色系掩码
 │   ├── sync_readme_stats.py    # 从 data/*.json 自动同步中英文 README 徽章与统计表

@@ -267,12 +267,16 @@ def compute_stats(
     res_figs = result_payload.get("figures", [])
     res_total = len(res_figs)
     res_family_totals: Counter[str] = Counter()
+    res_tier_counts: Counter[str] = Counter()
+    res_journals: set[str] = set()
     res_pat_family_counts: dict[str, Counter[str]] = defaultdict(Counter)
     res_pat_totals: Counter[str] = Counter()
     for rf in res_figs:
         fam = str(rf["family"])
         rpat = str(rf["pattern"])
         res_family_totals[fam] += 1
+        res_tier_counts[str(rf.get("tier") or "")] += 1
+        res_journals.add(str(rf.get("journal_slug") or ""))
         res_pat_totals[rpat] += 1
         res_pat_family_counts[rpat][fam] += 1
 
@@ -308,6 +312,8 @@ def compute_stats(
         "disc_rows": disc_rows,
         "pat_rows": pat_rows,
         "res_family_totals": res_family_totals,
+        "res_tier_counts": res_tier_counts,
+        "res_covered_journals": len(res_journals),
         "res_pat_rows": res_pat_rows,
     }
 
@@ -356,7 +362,7 @@ def render_scale(stats: dict[str, Any], lang: str) -> str:
             else f"覆盖 **{covered} / {configured} 本** 已配置 CNS 正刊与子刊"
         )
         lines.append(
-            f"当前全库共收录 **{total:,} 张论文主图（Fig. 1 / GA）** 与 **{res_total:,} 张三大正刊实验结果大图（Fig. 2–4）**，"
+            f"当前全库共收录 **{total:,} 张论文主图（Fig. 1 / GA）** 与 **{res_total:,} 张正刊与核心大子刊实验结果大图（Fig. 2–4）**，"
             f"涵盖 {year_span} 年（*Nature* 正刊全量 + 其余期刊 Open Access），{cov_text}（数据更新于 `{updated}`）："
         )
     else:
@@ -366,7 +372,7 @@ def render_scale(stats: dict[str, Any], lang: str) -> str:
             else f"covering **{covered} / {configured}** curated CNS flagship and sub-journals"
         )
         lines.append(
-            f"Currently indexing **{total:,} Hero figures (Fig. 1 / GA)** and **{res_total:,} Flagship Experimental Result plates (Fig. 2–4)** "
+            f"Currently indexing **{total:,} Hero figures (Fig. 1 / GA)** and **{res_total:,} Flagship & Major Sub-journal Experimental Result plates (Fig. 2–4)** "
             f"from **{year_span}** (full *Nature* flagship coverage + Open Access across *Cell*, *Science*, and sub-journals), "
             f"{cov_text} (last updated `{updated}`):"
         )
@@ -409,10 +415,14 @@ def render_scale(stats: dict[str, Any], lang: str) -> str:
     )
 
     lines.append("")
+    res_tiers = stats["res_tier_counts"]
+    res_j_cnt = stats["res_covered_journals"]
     if lang == "zh":
         lines.extend(
             [
-                "### 实验结果图（Fig. 2–4 正刊整版大图）",
+                "### 实验结果图（Fig. 2–4 正刊与核心大子刊）",
+                "",
+                f"收录正刊 **{res_tiers['flagship']:,} 张** + 核心专刊大子刊 **{res_tiers['subjournal']:,} 张**，覆盖 **{res_j_cnt} 本** CNS 正刊与核心大子刊：",
                 "",
                 "| 结果图视觉范式 | 🟢 Cell | 🔴 Nature | 🔵 Science | 合计 | 直达浏览 |",
                 "|---|---:|---:|---:|---:|---|",
@@ -421,7 +431,9 @@ def render_scale(stats: dict[str, Any], lang: str) -> str:
     else:
         lines.extend(
             [
-                "### Experimental Result Figures (Fig. 2–4 Flagship Plates)",
+                "### Experimental Result Figures (Fig. 2–4 Flagship & Major Sub-journals)",
+                "",
+                f"Indexing **{res_tiers['flagship']:,}** flagship + **{res_tiers['subjournal']:,}** major sub-journal plates across **{res_j_cnt}** CNS titles:",
                 "",
                 "| Result Visual Paradigm | 🟢 Cell | 🔴 Nature | 🔵 Science | Total | Browse |",
                 "|---|---:|---:|---:|---:|---|",
