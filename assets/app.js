@@ -1,8 +1,30 @@
 (function () {
   "use strict";
 
-  const ALL_FIGURES = Array.isArray(window.FIGURES) ? window.FIGURES : [];
-  const META = window.GALLERY_META || {};
+  const BOOT = window.CNS_BOOT || {};
+  const JOURNALS = BOOT.journals || [];
+  const LICENSES = BOOT.licenses || [];
+  const FAMILIES = BOOT.families || ["cell", "nature", "science"];
+  const TIERS = BOOT.tiers || ["flagship", "subjournal", "oa-series"];
+  const DISCIPLINES = BOOT.disciplines || ["bio-med", "phys-eng", "energy-env", "mat-chem", "ai-comp", "inter-soc"];
+  const HERO_PATS = BOOT.heroPats || ["graphical-abstract", "mechanism", "pipeline", "multipanel", "characterization"];
+  const RESULT_PATS = BOOT.resultPats || [
+    "quantitative-benchmark",
+    "omics-matrix",
+    "imaging-characterization",
+    "structural-molecular",
+    "spatial-system",
+    "mechanism-validation",
+  ];
+  const COLOR_FAMILIES = BOOT.colorFamilies || [];
+  const CURATED_RAW = BOOT.curatedItems || [];
+  const PAPER_RESULT_COUNTS = BOOT.paperResultCounts || {};
+
+  const NATURE_THUMB_PREFIX = "https://media.springernature.com/lw685/springer-static/image/art%3A";
+  const NATURE_FULL_PREFIX = "https://media.springernature.com/full/springer-static/image/art%3A";
+  const CELL_PREFIX = "https://ars.els-cdn.com/content/image/1-s2.0-";
+  const PMC_PREFIX = "https://pmc-oa-opendata.s3.amazonaws.com/";
+
   const PAGE_SIZE = 40;
   const LAYOUT_MODES = ["masonry", "grid", "compact"];
   const PUBLIC_API_BASE = "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1";
@@ -12,25 +34,211 @@
   let masonryHeights = [];
   let currentColCount = 0;
   let scrollCheckScheduled = false;
+  let searchTimer = null;
+  let paperDoiMap = new Map();
 
-  const savedLayout = localStorage.getItem("cns_layout") || localStorage.getItem("ncs_layout");
+  function safeLsGet(key, fallback) {
+    try {
+      const val = window.localStorage.getItem(key);
+      return val !== null ? val : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function safeLsSet(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch {
+      // Ignore storage errors in strict privacy contexts
+    }
+  }
+
+  function expandImageUrl(compact) {
+    if (!compact) return "";
+    if (compact.startsWith("N:")) return NATURE_THUMB_PREFIX + compact.slice(2);
+    if (compact.startsWith("C:")) return CELL_PREFIX + compact.slice(2);
+    if (compact.startsWith("P:")) return PMC_PREFIX + compact.slice(2);
+    return compact;
+  }
+
+  function deriveHighresUrl(thumb) {
+    if (!thumb) return "";
+    if (thumb.startsWith(NATURE_THUMB_PREFIX)) return NATURE_FULL_PREFIX + thumb.slice(NATURE_THUMB_PREFIX.length);
+    if (thumb.startsWith(CELL_PREFIX) && thumb.endsWith(".jpg") && !thumb.endsWith("_lrg.jpg")) {
+      return thumb.slice(0, -4) + "_lrg.jpg";
+    }
+    return thumb;
+  }
+
+  function unpackPalette(hex30) {
+    const s = String(hex30 || "");
+    const out = [];
+    for (let i = 0; i + 6 <= s.length && out.length < 5; i += 6) {
+      out.push("#" + s.slice(i, i + 6));
+    }
+    return out;
+  }
+
+  function formatDateNum(dn) {
+    const s = String(dn || "");
+    if (s.length === 8) return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+    return s;
+  }
+
+  function unpackRow(row, sec) {
+    const j = JOURNALS[row[1]] || ["unknown", "Unknown", "Unknown", 0, 0];
+    const isRes = sec === "results";
+    const pats = isRes ? RESULT_PATS : HERO_PATS;
+    const patKey = pats[row[5]] || pats[0];
+    const thumb = expandImageUrl(row[13]);
+    const overrideIdx = isRes ? 22 : 20;
+    const highres = (row.length > overrideIdx && row[overrideIdx]) ? row[overrideIdx] : deriveHighresUrl(thumb);
+    const doi = row[9] || "";
+    const pmcid = row[10] || "";
+    const authorsStr = row[8] || "";
+    const curatedIdx = !isRes ? row[19] : -1;
+    const curatedRef = curatedIdx >= 0 && CURATED_RAW[curatedIdx] ? CURATED_RAW[curatedIdx].palette_curated : null;
+    const figNum = isRes ? (row[19] || 2) : 1;
+    const elementsStr = isRes ? (row[20] || "") : "";
+    const paperId = isRes ? (row[21] || "") : row[0];
+
+    return {
+      id: row[0],
+      sec,
+      journal_slug: j[0],
+      journal: j[1],
+      journal_short: j[2],
+      family: FAMILIES[j[3]] || "nature",
+      tier: TIERS[j[4]] || "flagship",
+      tierNum: j[4],
+      year: row[2],
+      dateNum: row[3],
+      pub_date: formatDateNum(row[3]),
+      discipline: DISCIPLINES[row[4]] || "bio-med",
+      pattern: patKey,
+      figure_label: row[6] || (isRes ? `Fig. ${figNum}` : "Fig. 1"),
+      title: row[7] || "",
+      authorsStr,
+      doi,
+      pmcid,
+      license: LICENSES[row[11]] || "OA",
+      citations: row[12] || 0,
+      image: thumb,
+      highres,
+      paper: doi ? `https://doi.org/${doi}` : "",
+      pmc_url: pmcid ? `https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/` : "",
+      palette: unpackPalette(row[16]),
+      colorMask: row[17] || 0,
+      caption: row[18] || "",
+      w: row[14] || 1200,
+      h: row[15] || 800,
+      fig_num: figNum,
+      elementsStr,
+      elements: elementsStr ? elementsStr.split(" ") : [],
+      paper_id: paperId,
+      palette_curated: curatedRef,
+      _s: null,
+    };
+  }
+
+  function unpackRows(rows, sec) {
+    if (!Array.isArray(rows)) return [];
+    const len = rows.length;
+    const out = new Array(len);
+    for (let i = 0; i < len; i++) {
+      out[i] = unpackRow(rows[i], sec);
+    }
+    return out;
+  }
+
+  function getSearchText(fig) {
+    if (fig._s === null) {
+      fig._s = `${fig.title} ${fig.journal} ${fig.caption} ${fig.doi} ${fig.pmcid} ${fig.authorsStr} ${fig.elementsStr}`.toLowerCase();
+    }
+    return fig._s;
+  }
+
+  function loadSavedIds() {
+    try {
+      const raw = JSON.parse(safeLsGet("cns_saved_ids", "[]"));
+      return Array.isArray(raw) ? raw.filter((x) => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+
+  const savedSet = new Set(loadSavedIds());
+  let savedOrder = Array.from(savedSet);
+
+  function persistSaved() {
+    savedOrder = savedOrder.filter((id) => savedSet.has(id));
+    safeLsSet("cns_saved_ids", JSON.stringify(savedOrder.slice(0, 250)));
+    updateSavedBadge();
+  }
+
+  const dataStore = {
+    hero: {
+      loadedFull: false,
+      loading: false,
+      items: unpackRows(BOOT.initialHeroRows, "hero"),
+      byId: new Map(),
+      waiters: [],
+    },
+    results: {
+      loadedFull: false,
+      loading: false,
+      items: unpackRows(BOOT.initialResultRows, "results"),
+      byId: new Map(),
+      waiters: [],
+    },
+  };
+
+  function rebuildIndexes() {
+    const newPaperMap = new Map();
+    ["hero", "results"].forEach((sec) => {
+      const ds = dataStore[sec];
+      ds.byId = new Map();
+      for (let i = 0; i < ds.items.length; i++) {
+        const fig = ds.items[i];
+        ds.byId.set(fig.id, fig);
+        if (fig.doi) {
+          const dk = fig.doi.toLowerCase();
+          let arr = newPaperMap.get(dk);
+          if (!arr) {
+            arr = [];
+            newPaperMap.set(dk, arr);
+          }
+          arr.push(fig);
+        }
+      }
+    });
+    paperDoiMap = newPaperMap;
+  }
+  rebuildIndexes();
+
+  const savedLayout = safeLsGet("cns_layout", "") || safeLsGet("ncs_layout", "");
   const state = {
-    lang: localStorage.getItem("cns_lang") || localStorage.getItem("ncs_lang") || "zh",
-    theme: localStorage.getItem("cns_theme") || localStorage.getItem("ncs_theme") || "light",
+    lang: safeLsGet("cns_lang", "") || safeLsGet("ncs_lang", "") || "zh",
+    theme: safeLsGet("cns_theme", "") || safeLsGet("ncs_theme", "") || "light",
     layout: LAYOUT_MODES.includes(savedLayout) ? savedLayout : "masonry",
-    filtersCollapsed: localStorage.getItem("cns_filters_collapsed") === "1",
+    filtersCollapsed: safeLsGet("cns_filters_collapsed", "0") === "1",
+    section: "hero",
     q: "",
     family: "all",
     tier: "all",
     year: "all",
     discipline: "all",
     pattern: "all",
+    color: "all",
     journal: "all",
     sort: "tier",
+    shuffleSeed: 1,
     pmFilter: "all",
     renderedCount: 0,
     filtered: [],
     lbIndex: -1,
+    lbActiveFig: null,
   };
 
   const els = {
@@ -38,6 +246,11 @@
     sentinel: document.getElementById("sentinel"),
     endHint: document.getElementById("end-hint"),
     empty: document.getElementById("empty"),
+    sectionTabs: document.getElementById("section-tabs"),
+    secCntHero: document.getElementById("sec-cnt-hero"),
+    secCntResults: document.getElementById("sec-cnt-results"),
+    sectionHint: document.getElementById("section-hint"),
+    shuffleBtn: document.getElementById("shuffle-btn"),
     search: document.getElementById("search"),
     clearSearch: document.getElementById("clear-search"),
     resultCount: document.getElementById("result-count"),
@@ -52,17 +265,24 @@
     resetTop: document.getElementById("reset-top"),
     resetAll: document.getElementById("reset-all"),
     quickStatPills: document.querySelectorAll("#hero-stats .stat-pill"),
+    statTotalLabel: document.getElementById("stat-total-label"),
     topicChips: document.querySelectorAll(".topic-chip"),
+    colorChips: document.getElementById("color-chips"),
     familyChips: document.getElementById("family-chips"),
     tierChips: document.getElementById("tier-chips"),
     yearChips: document.getElementById("year-chips"),
     disciplineChips: document.getElementById("discipline-chips"),
+    patternRowLabel: document.getElementById("pattern-row-label"),
     patternChips: document.getElementById("pattern-chips"),
     langToggle: document.getElementById("lang-toggle"),
     themeToggle: document.getElementById("theme-toggle"),
     paletteStudioBtn: document.getElementById("palette-studio-btn"),
+    savedBoardBtn: document.getElementById("saved-board-btn"),
+    savedCount: document.getElementById("saved-count"),
     supportBtn: document.getElementById("support-btn"),
     footerUpdated: document.getElementById("footer-updated"),
+    footerLegendHeading: document.getElementById("footer-legend-heading"),
+    footerLegendList: document.getElementById("footer-legend-list"),
     toast: document.getElementById("toast"),
     lb: document.getElementById("lightbox"),
     lbBackdrop: document.getElementById("lb-backdrop"),
@@ -81,6 +301,8 @@
     lbTitle: document.getElementById("lb-title"),
     lbJournalMeta: document.getElementById("lb-journal-meta"),
     lbAuthors: document.getElementById("lb-authors"),
+    lbPaperFigs: document.getElementById("lb-paper-figs"),
+    lbPaperFigsList: document.getElementById("lb-paper-figs-list"),
     lbFigLabel: document.getElementById("lb-fig-label"),
     lbDims: document.getElementById("lb-dims"),
     lbCaption: document.getElementById("lb-caption"),
@@ -90,6 +312,8 @@
     lbCopyPy: document.getElementById("lb-copy-py"),
     lbCopyR: document.getElementById("lb-copy-r"),
     lbCopyCss: document.getElementById("lb-copy-css"),
+    lbSaveBtn: document.getElementById("lb-save-btn"),
+    lbCopyPrompt: document.getElementById("lb-copy-prompt"),
     lbViewImage: document.getElementById("lb-view-image"),
     lbOpenPaper: document.getElementById("lb-open-paper"),
     lbOpenPmc: document.getElementById("lb-open-pmc"),
@@ -103,6 +327,14 @@
     pmCopyCuratedUrl: document.getElementById("pm-copy-curated-url"),
     pmCopyIndexUrl: document.getElementById("pm-copy-index-url"),
     pmGrid: document.getElementById("pm-grid"),
+    bm: document.getElementById("saved-modal"),
+    bmBackdrop: document.getElementById("bm-backdrop"),
+    bmClose: document.getElementById("bm-close"),
+    bmCount: document.getElementById("bm-count"),
+    bmCopyLink: document.getElementById("bm-copy-link"),
+    bmCopyPack: document.getElementById("bm-copy-pack"),
+    bmClear: document.getElementById("bm-clear"),
+    bmGrid: document.getElementById("bm-grid"),
     sm: document.getElementById("support-modal"),
     smBackdrop: document.getElementById("sm-backdrop"),
     smClose: document.getElementById("sm-close"),
@@ -112,6 +344,90 @@
     const dict = (window.I18N && window.I18N[state.lang]) || {};
     return dict[key] || key;
   }
+
+  function patLabel(sec, patKey) {
+    return sec === "results" ? t(`rpat.${patKey}`) : t(`pat.${patKey}`);
+  }
+
+  function hasActiveFilters() {
+    return (
+      state.family !== "all" ||
+      state.tier !== "all" ||
+      state.year !== "all" ||
+      state.discipline !== "all" ||
+      state.pattern !== "all" ||
+      state.color !== "all" ||
+      state.journal !== "all" ||
+      Boolean(state.q.trim())
+    );
+  }
+
+  function loadBundle(sec, cb) {
+    const ds = dataStore[sec];
+    if (!ds) return;
+    if (ds.loadedFull) {
+      if (cb) cb();
+      return;
+    }
+    if (cb) ds.waiters.push(cb);
+    if (ds.loading) return;
+    ds.loading = true;
+    const scr = document.createElement("script");
+    const file = sec === "hero" ? "assets/hero-index.js" : "assets/results-index.js";
+    scr.src = `${file}?v=${encodeURIComponent(BOOT.v || "20261208a")}`;
+    scr.async = true;
+    scr.onerror = () => {
+      ds.loading = false;
+      const ws = ds.waiters.splice(0, ds.waiters.length);
+      ws.forEach((fn) => fn());
+    };
+    document.body.appendChild(scr);
+  }
+
+  window.__cnsOnBundle = function (bundleSec) {
+    const ds = dataStore[bundleSec];
+    if (!ds) return;
+    const rawRows = bundleSec === "hero" ? window.CNS_HERO_ROWS : window.CNS_RESULT_ROWS;
+    if (Array.isArray(rawRows)) {
+      ds.items = unpackRows(rawRows, bundleSec);
+      if (bundleSec === "hero") window.CNS_HERO_ROWS = null;
+      else window.CNS_RESULT_ROWS = null;
+    }
+    ds.loadedFull = true;
+    ds.loading = false;
+    rebuildIndexes();
+    updateSectionHeaderStats();
+
+    const ws = ds.waiters.splice(0, ds.waiters.length);
+    ws.forEach((fn) => fn());
+
+    if (state.section === bundleSec) {
+      buildJournalDropdown();
+      // Zero-flash upgrade when still on default view; full re-filter otherwise
+      if (!hasActiveFilters() && state.sort === "tier" && state.renderedCount <= ds.items.length) {
+        state.filtered = ds.items;
+        const total = ds.items.length;
+        els.resultCount.textContent = t("showing")
+          .replace("{n}", total.toLocaleString())
+          .replace("{total}", total.toLocaleString());
+        renderAllFilterChips();
+        const more = state.renderedCount < total;
+        els.sentinel.hidden = !more;
+        if (!more && total > 0) {
+          els.endHint.hidden = false;
+          els.endHint.textContent = t("endHint").replace("{n}", total.toLocaleString());
+        } else {
+          els.endHint.hidden = true;
+        }
+        scheduleScrollCheck();
+      } else {
+        applyFilters(true);
+      }
+    }
+    if (els.lb && !els.lb.hidden && state.lbActiveFig) {
+      renderSamePaperBar(state.lbActiveFig);
+    }
+  };
 
   function isCurated(fig) {
     return Boolean(
@@ -147,25 +463,15 @@
 
     if (accentUpper && !seen.has(accentUpper)) {
       seen.add(accentUpper);
-      swatches.push({
-        hex: accentUpper,
-        role: "accent",
-        roleLabel: t("curated.role.accent"),
-      });
+      swatches.push({ hex: accentUpper, role: "accent", roleLabel: t("curated.role.accent") });
     }
-
     if (roles.neutral) {
       const neutralNorm = String(roles.neutral).toUpperCase();
       if (!seen.has(neutralNorm)) {
         seen.add(neutralNorm);
-        swatches.push({
-          hex: neutralNorm,
-          role: "neutral",
-          roleLabel: t("curated.role.neutral"),
-        });
+        swatches.push({ hex: neutralNorm, role: "neutral", roleLabel: t("curated.role.neutral") });
       }
     }
-
     if (includeBackground && roles.background) {
       swatches.push({
         hex: String(roles.background).toUpperCase(),
@@ -173,14 +479,11 @@
         roleLabel: t("curated.role.background"),
       });
     }
-
     return swatches;
   }
 
   function getEffectivePaletteHexes(fig) {
-    if (isCurated(fig)) {
-      return getCuratedSwatches(fig, false).map((s) => s.hex);
-    }
+    if (isCurated(fig)) return getCuratedSwatches(fig, false).map((s) => s.hex);
     return Array.isArray(fig && fig.palette) ? fig.palette : [];
   }
 
@@ -202,6 +505,7 @@
   }
 
   function showToast(msg) {
+    if (!els.toast) return;
     els.toast.textContent = msg;
     els.toast.hidden = false;
     clearTimeout(showToast._timer);
@@ -224,22 +528,48 @@
     }
   }
 
+  function updateSavedBadge() {
+    if (!els.savedCount) return;
+    const n = savedSet.size;
+    els.savedCount.textContent = String(n);
+    els.savedCount.hidden = n === 0;
+  }
+
+  function toggleSavedFigure(figId) {
+    if (!figId) return false;
+    let added = false;
+    if (savedSet.has(figId)) {
+      savedSet.delete(figId);
+      savedOrder = savedOrder.filter((id) => id !== figId);
+    } else {
+      savedSet.add(figId);
+      savedOrder.unshift(figId);
+      added = true;
+    }
+    persistSaved();
+    // Sync visible card star buttons + lightbox button cleanly
+    els.gallery.querySelectorAll(`.card-save-btn[data-fid="${CSS.escape ? CSS.escape(figId) : figId}"]`).forEach((btn) => {
+      btn.classList.toggle("saved", added);
+      btn.textContent = added ? "★" : "☆";
+    });
+    if (state.lbActiveFig && state.lbActiveFig.id === figId && els.lbSaveBtn) {
+      els.lbSaveBtn.classList.toggle("saved", added);
+      els.lbSaveBtn.textContent = added ? t("lb.saveAdded") : t("lb.saveAdd");
+    }
+    return added;
+  }
+
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
-    els.themeToggle.textContent = state.theme === "dark" ? "☀️" : "🌙";
+    if (els.themeToggle) els.themeToggle.textContent = state.theme === "dark" ? "☀️" : "🌙";
   }
 
   function applyLayout() {
-    if (state.layout === "grid") {
-      els.gallery.className = "grid-view";
-    } else if (state.layout === "compact") {
-      els.gallery.className = "compact-view";
-    } else {
-      els.gallery.className = "masonry";
-    }
-    if (els.densityLabel) {
-      els.densityLabel.textContent = t(`layout.${state.layout}`);
-    }
+    if (state.layout === "grid") els.gallery.className = "grid-view";
+    else if (state.layout === "compact") els.gallery.className = "compact-view";
+    else els.gallery.className = "masonry";
+
+    if (els.densityLabel) els.densityLabel.textContent = t(`layout.${state.layout}`);
     if (els.viewSwitch) {
       els.viewSwitch.querySelectorAll(".view-tab").forEach((btn) => {
         btn.classList.toggle("active", btn.getAttribute("data-layout") === state.layout);
@@ -254,6 +584,433 @@
     els.toggleFiltersBtn.textContent = state.filtersCollapsed
       ? t("btn.expandFilters")
       : t("btn.collapseFilters");
+  }
+
+  function renderFooterLegend() {
+    if (!els.footerLegendHeading || !els.footerLegendList) return;
+    if (state.section === "results") {
+      els.footerLegendHeading.textContent = t("footer.legend.hResults");
+      const keys = ["rlegend.quant", "rlegend.omics", "rlegend.img", "rlegend.struct", "rlegend.spatial", "rlegend.mech"];
+      els.footerLegendList.innerHTML = keys.map((k) => `<li>${escapeHtml(t(k))}</li>`).join("");
+    } else {
+      els.footerLegendHeading.textContent = t("footer.legend.h");
+      const keys = ["legend.ga", "legend.mech", "legend.pipe", "legend.multi", "legend.char"];
+      els.footerLegendList.innerHTML = keys.map((k) => `<li>${escapeHtml(t(k))}</li>`).join("");
+    }
+  }
+
+  function syncSectionUi() {
+    if (els.sectionTabs) {
+      els.sectionTabs.querySelectorAll(".section-tab").forEach((btn) => {
+        const active = btn.getAttribute("data-section") === state.section;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+    if (els.sectionHint) {
+      els.sectionHint.textContent = t(state.section === "results" ? "section.resultsHint" : "section.heroHint");
+    }
+    if (els.patternRowLabel) {
+      els.patternRowLabel.textContent = t(state.section === "results" ? "fl.patternResults" : "fl.pattern");
+    }
+    if (els.statTotalLabel) {
+      els.statTotalLabel.textContent = t(state.section === "results" ? "stat.totalResults" : "stat.total");
+    }
+    if (els.shuffleBtn) {
+      els.shuffleBtn.classList.toggle("active", state.sort === "shuffle");
+    }
+    renderFooterLegend();
+  }
+
+  function applyTranslations() {
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      el.textContent = t(key);
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+    applyLayout();
+    applyFiltersCollapseState();
+    syncSectionUi();
+    renderColorChips();
+  }
+
+  function readQueryParams() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("section") === "results") state.section = "results";
+    if (p.get("y")) state.year = p.get("y");
+    if (p.get("family")) state.family = p.get("family");
+    if (p.get("tier")) state.tier = p.get("tier");
+    if (p.get("discipline")) state.discipline = p.get("discipline");
+    if (p.get("pattern")) state.pattern = p.get("pattern");
+    if (p.get("color")) state.color = p.get("color");
+    if (p.get("journal")) state.journal = p.get("journal");
+    if (p.get("q")) {
+      state.q = p.get("q");
+      els.search.value = state.q;
+    }
+    if (p.get("sort")) {
+      state.sort = p.get("sort");
+      els.sort.value = state.sort;
+    }
+    const savedParam = p.get("saved");
+    if (savedParam) {
+      savedParam.split(",").map((s) => s.trim()).filter(Boolean).forEach((id) => {
+        if (!savedSet.has(id)) {
+          savedSet.add(id);
+          savedOrder.push(id);
+        }
+      });
+      persistSaved();
+      state._openSavedOnBoot = true;
+    }
+  }
+
+  function syncQueryParams() {
+    const p = new URLSearchParams();
+    if (state.section !== "hero") p.set("section", state.section);
+    if (state.year !== "all") p.set("y", state.year);
+    if (state.family !== "all") p.set("family", state.family);
+    if (state.tier !== "all") p.set("tier", state.tier);
+    if (state.discipline !== "all") p.set("discipline", state.discipline);
+    if (state.pattern !== "all") p.set("pattern", state.pattern);
+    if (state.color !== "all") p.set("color", state.color);
+    if (state.journal !== "all") p.set("journal", state.journal);
+    if (state.q.trim()) p.set("q", state.q.trim());
+    if (state.sort !== "tier") p.set("sort", state.sort);
+    const qs = p.toString();
+    const hash = window.location.hash || "";
+    const nextUrl = qs ? `${window.location.pathname}?${qs}${hash}` : `${window.location.pathname}${hash}`;
+    window.history.replaceState(null, "", nextUrl);
+  }
+
+  function getActiveBootCounts() {
+    return state.section === "results" ? (BOOT.resultCounts || {}) : (BOOT.heroCounts || {});
+  }
+
+  function updateSectionHeaderStats() {
+    const hTotal = dataStore.hero.loadedFull ? dataStore.hero.items.length : ((BOOT.heroCounts && BOOT.heroCounts.total) || dataStore.hero.items.length);
+    const rTotal = dataStore.results.loadedFull ? dataStore.results.items.length : ((BOOT.resultCounts && BOOT.resultCounts.total) || dataStore.results.items.length);
+    if (els.secCntHero) els.secCntHero.textContent = hTotal.toLocaleString();
+    if (els.secCntResults) els.secCntResults.textContent = rTotal.toLocaleString();
+
+    const ds = dataStore[state.section];
+    let tot = 0, cell = 0, nat = 0, sci = 0, flag = 0;
+    if (ds.loadedFull) {
+      const items = ds.items;
+      tot = items.length;
+      for (let i = 0; i < tot; i++) {
+        const f = items[i];
+        if (f.family === "cell") cell++;
+        else if (f.family === "nature") nat++;
+        else if (f.family === "science") sci++;
+        if (f.tier === "flagship") flag++;
+      }
+    } else {
+      const c = getActiveBootCounts();
+      tot = c.total || ds.items.length;
+      cell = (c.family && c.family.cell) || 0;
+      nat = (c.family && c.family.nature) || 0;
+      sci = (c.family && c.family.science) || 0;
+      flag = (c.tier && c.tier.flagship) || 0;
+    }
+
+    document.getElementById("stat-total").textContent = tot.toLocaleString();
+    document.getElementById("stat-cell").textContent = cell.toLocaleString();
+    document.getElementById("stat-nature").textContent = nat.toLocaleString();
+    document.getElementById("stat-science").textContent = sci.toLocaleString();
+    document.getElementById("stat-flagship").textContent = flag.toLocaleString();
+
+    const upd = BOOT.meta && BOOT.meta.updated_at;
+    if (upd && els.footerUpdated) {
+      els.footerUpdated.textContent = upd.replace("T", " ").replace("Z", " UTC");
+    }
+  }
+
+  function syncQuickPillsAndTopics() {
+    els.quickStatPills.forEach((btn) => {
+      const qFam = btn.getAttribute("data-quick-family");
+      const qTier = btn.getAttribute("data-quick-tier");
+      if (qFam) {
+        if (qFam === "all") btn.classList.toggle("active", state.family === "all" && state.tier === "all");
+        else btn.classList.toggle("active", state.family === qFam);
+      } else if (qTier) {
+        btn.classList.toggle("active", state.tier === qTier);
+      }
+    });
+
+    const curQ = state.q.trim().toLowerCase();
+    els.topicChips.forEach((chip) => {
+      const topic = (chip.getAttribute("data-topic") || "").toLowerCase();
+      chip.classList.toggle("active", Boolean(topic) && curQ === topic);
+    });
+  }
+
+  function buildJournalDropdown() {
+    const ds = dataStore[state.section];
+    let entries = [];
+    let total = 0;
+    if (ds.loadedFull) {
+      const counts = new Map();
+      const names = new Map();
+      ds.items.forEach((f) => {
+        counts.set(f.journal_slug, (counts.get(f.journal_slug) || 0) + 1);
+        names.set(f.journal_slug, f.journal);
+      });
+      total = ds.items.length;
+      entries = Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([slug, cnt]) => [slug, names.get(slug), cnt]);
+    } else {
+      const bc = getActiveBootCounts();
+      const jMap = bc.journals || {};
+      const slugToTitle = new Map(JOURNALS.map((j) => [j[0], j[1]]));
+      total = bc.total || ds.items.length;
+      entries = Object.entries(jMap)
+        .sort((a, b) => b[1] - a[1])
+        .map(([slug, cnt]) => [slug, slugToTitle.get(slug) || slug, cnt]);
+    }
+
+    const frag = document.createDocumentFragment();
+    const firstOpt = document.createElement("option");
+    firstOpt.value = "all";
+    firstOpt.textContent = `${t("allJournals")} (${total})`;
+    frag.appendChild(firstOpt);
+
+    entries.forEach(([slug, title, cnt]) => {
+      const opt = document.createElement("option");
+      opt.value = slug;
+      opt.textContent = `${title} (${cnt})`;
+      frag.appendChild(opt);
+    });
+    els.journalFilter.innerHTML = "";
+    els.journalFilter.appendChild(frag);
+    els.journalFilter.value = state.journal;
+  }
+
+  function renderColorChips() {
+    if (!els.colorChips) return;
+    els.colorChips.innerHTML = "";
+    COLOR_FAMILIES.forEach((cf) => {
+      const [cid, , swatch, nameEn, nameZh] = cf;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "color-chip" + (state.color === cid ? " active" : "");
+      btn.style.background = swatch;
+      btn.setAttribute("data-color", cid);
+      const label = state.lang === "zh" ? nameZh : nameEn;
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+      btn.addEventListener("click", () => {
+        state.color = state.color === cid ? "all" : cid;
+        applyFilters();
+      });
+      els.colorChips.appendChild(btn);
+    });
+  }
+
+  function computeFacetCounts() {
+    const ds = dataStore[state.section];
+    if (!ds.loadedFull) {
+      const c = getActiveBootCounts();
+      return {
+        total: c.total || ds.items.length,
+        family: c.family || {},
+        tier: c.tier || {},
+        year: c.year || {},
+        discipline: c.discipline || {},
+        pattern: c.pattern || {},
+      };
+    }
+
+    const items = ds.items;
+    const tokens = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const activeColorObj = COLOR_FAMILIES.find((cf) => cf[0] === state.color);
+    const activeColorMask = activeColorObj ? activeColorObj[1] : 0;
+
+    const famC = { cell: 0, nature: 0, science: 0 };
+    const tierC = { flagship: 0, subjournal: 0, "oa-series": 0 };
+    const yrC = {};
+    const discC = {};
+    const patC = {};
+    let totalAllMatch = 0;
+
+    for (let i = 0; i < items.length; i++) {
+      const f = items[i];
+      if (activeColorMask && !(f.colorMask & activeColorMask)) continue;
+      if (state.journal !== "all" && f.journal_slug !== state.journal) continue;
+      if (tokens.length) {
+        const hay = getSearchText(f);
+        let okQ = true;
+        for (let k = 0; k < tokens.length; k++) {
+          if (!hay.includes(tokens[k])) {
+            okQ = false;
+            break;
+          }
+        }
+        if (!okQ) continue;
+      }
+
+      const mFam = state.family === "all" || f.family === state.family;
+      const mTier = state.tier === "all" || f.tier === state.tier;
+      const mYear = state.year === "all" || String(f.year) === String(state.year);
+      const mDisc = state.discipline === "all" || f.discipline === state.discipline;
+      const mPat = state.pattern === "all" || f.pattern === state.pattern;
+
+      if (mTier && mYear && mDisc && mPat) famC[f.family] = (famC[f.family] || 0) + 1;
+      if (mFam && mYear && mDisc && mPat) tierC[f.tier] = (tierC[f.tier] || 0) + 1;
+      if (mFam && mTier && mDisc && mPat) yrC[String(f.year)] = (yrC[String(f.year)] || 0) + 1;
+      if (mFam && mTier && mYear && mPat) discC[f.discipline] = (discC[f.discipline] || 0) + 1;
+      if (mFam && mTier && mYear && mDisc) patC[f.pattern] = (patC[f.pattern] || 0) + 1;
+      if (mFam && mTier && mYear && mDisc && mPat) totalAllMatch++;
+    }
+
+    return {
+      total: totalAllMatch,
+      family: famC,
+      tier: tierC,
+      year: yrC,
+      discipline: discC,
+      pattern: patC,
+    };
+  }
+
+  function renderChipGroup(container, options, currentVal, onSelect) {
+    container.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (String(currentVal) === String(opt.value) ? " active" : "");
+      btn.setAttribute("data-value", opt.value);
+      btn.innerHTML = opt.count != null
+        ? `<span>${opt.label}</span><span class="chip-cnt">${opt.count}</span>`
+        : `<span>${opt.label}</span>`;
+      btn.addEventListener("click", () => onSelect(opt.value));
+      frag.appendChild(btn);
+    });
+    container.appendChild(frag);
+  }
+
+  function renderAllFilterChips() {
+    const fc = computeFacetCounts();
+
+    renderChipGroup(
+      els.familyChips,
+      [
+        { value: "all", label: t("all"), count: (fc.family.cell || 0) + (fc.family.nature || 0) + (fc.family.science || 0) },
+        { value: "cell", label: t("family.cell"), count: fc.family.cell || 0 },
+        { value: "nature", label: t("family.nature"), count: fc.family.nature || 0 },
+        { value: "science", label: t("family.science"), count: fc.family.science || 0 },
+      ],
+      state.family,
+      (v) => { state.family = v; applyFilters(); }
+    );
+
+    renderChipGroup(
+      els.tierChips,
+      [
+        { value: "all", label: t("all") },
+        { value: "flagship", label: t("tier.flagship"), count: fc.tier.flagship || 0 },
+        { value: "subjournal", label: t("tier.subjournal"), count: fc.tier.subjournal || 0 },
+        { value: "oa-series", label: t("tier.oa-series"), count: fc.tier["oa-series"] || 0 },
+      ],
+      state.tier,
+      (v) => { state.tier = v; applyFilters(); }
+    );
+
+    const yrsMeta = state.section === "results"
+      ? (BOOT.meta && BOOT.meta.result_years)
+      : (BOOT.meta && BOOT.meta.hero_years);
+    const years = (yrsMeta && yrsMeta.length ? yrsMeta : [2026, 2025, 2024]).map(String);
+    renderChipGroup(
+      els.yearChips,
+      [{ value: "all", label: t("all") }].concat(
+        years.map((y) => ({ value: y, label: y, count: fc.year[y] || 0 }))
+      ),
+      state.year,
+      (v) => { state.year = v; applyFilters(); }
+    );
+
+    renderChipGroup(
+      els.disciplineChips,
+      [{ value: "all", label: t("all") }].concat(
+        DISCIPLINES.map((d) => ({ value: d, label: t(`disc.${d}`), count: fc.discipline[d] || 0 }))
+      ),
+      state.discipline,
+      (v) => { state.discipline = v; applyFilters(); }
+    );
+
+    const pats = state.section === "results" ? RESULT_PATS : HERO_PATS;
+    renderChipGroup(
+      els.patternChips,
+      [{ value: "all", label: t("all") }].concat(
+        pats.map((p) => ({ value: p, label: patLabel(state.section, p), count: fc.pattern[p] || 0 }))
+      ),
+      state.pattern,
+      (v) => { state.pattern = v; applyFilters(); }
+    );
+  }
+
+  function renderActiveFilterTags() {
+    if (!els.activeFilterTags) return;
+    els.activeFilterTags.innerHTML = "";
+    const active = [];
+    if (state.family !== "all") active.push({ label: t(`family.${state.family}`), clear: () => { state.family = "all"; } });
+    if (state.tier !== "all") active.push({ label: t(`tier.${state.tier}`), clear: () => { state.tier = "all"; } });
+    if (state.year !== "all") active.push({ label: state.year, clear: () => { state.year = "all"; } });
+    if (state.discipline !== "all") active.push({ label: t(`disc.${state.discipline}`), clear: () => { state.discipline = "all"; } });
+    if (state.pattern !== "all") active.push({ label: patLabel(state.section, state.pattern), clear: () => { state.pattern = "all"; } });
+    if (state.color !== "all") {
+      const cf = COLOR_FAMILIES.find((c) => c[0] === state.color);
+      if (cf) active.push({ label: state.lang === "zh" ? cf[4] : cf[3], clear: () => { state.color = "all"; } });
+    }
+    if (state.journal !== "all") {
+      const opt = els.journalFilter.options[els.journalFilter.selectedIndex];
+      const lbl = opt ? opt.textContent.replace(/\s*\(\d+\)$/, "") : state.journal;
+      active.push({ label: lbl, clear: () => { state.journal = "all"; els.journalFilter.value = "all"; } });
+    }
+    if (state.q.trim()) {
+      active.push({ label: `"${state.q.trim()}"`, clear: () => { state.q = ""; els.search.value = ""; } });
+    }
+
+    const frag = document.createDocumentFragment();
+    active.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "active-tag";
+      btn.innerHTML = `<span>${escapeHtml(item.label)}</span><span aria-hidden="true">×</span>`;
+      btn.addEventListener("click", () => {
+        item.clear();
+        applyFilters();
+      });
+      frag.appendChild(btn);
+    });
+    els.activeFilterTags.appendChild(frag);
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t0 = Math.imul(a ^ (a >>> 15), 1 | a);
+      t0 = (t0 + Math.imul(t0 ^ (t0 >>> 7), 61 | t0)) ^ t0;
+      return ((t0 ^ (t0 >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffleArray(arr, seed) {
+    const rnd = mulberry32(seed);
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
   }
 
   function getMasonryColumnCount() {
@@ -282,284 +1039,80 @@
     }
   }
 
-  function applyTranslations() {
-    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const key = el.getAttribute("data-i18n");
-      el.textContent = t(key);
-    });
-    document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
-      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
-    });
-    applyLayout();
-    applyFiltersCollapseState();
-  }
+  function applyFilters(preserveScroll) {
+    const ds = dataStore[state.section];
+    if (!ds.loadedFull) loadBundle(state.section);
 
-  function readQueryParams() {
-    const p = new URLSearchParams(window.location.search);
-    if (p.get("y")) state.year = p.get("y");
-    if (p.get("family")) state.family = p.get("family");
-    if (p.get("tier")) state.tier = p.get("tier");
-    if (p.get("discipline")) state.discipline = p.get("discipline");
-    if (p.get("pattern")) state.pattern = p.get("pattern");
-    if (p.get("journal")) state.journal = p.get("journal");
-    if (p.get("q")) {
-      state.q = p.get("q");
-      els.search.value = state.q;
-    }
-    if (p.get("sort")) {
-      state.sort = p.get("sort");
-      els.sort.value = state.sort;
-    }
-  }
+    const tokens = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const activeColorObj = COLOR_FAMILIES.find((cf) => cf[0] === state.color);
+    const activeColorMask = activeColorObj ? activeColorObj[1] : 0;
+    const activeFilters = hasActiveFilters();
 
-  function syncQueryParams() {
-    const p = new URLSearchParams();
-    if (state.year !== "all") p.set("y", state.year);
-    if (state.family !== "all") p.set("family", state.family);
-    if (state.tier !== "all") p.set("tier", state.tier);
-    if (state.discipline !== "all") p.set("discipline", state.discipline);
-    if (state.pattern !== "all") p.set("pattern", state.pattern);
-    if (state.journal !== "all") p.set("journal", state.journal);
-    if (state.q.trim()) p.set("q", state.q.trim());
-    if (state.sort !== "tier") p.set("sort", state.sort);
-    const qs = p.toString();
-    const hash = window.location.hash || "";
-    const nextUrl = qs ? `${window.location.pathname}?${qs}${hash}` : `${window.location.pathname}${hash}`;
-    window.history.replaceState(null, "", nextUrl);
-  }
-
-  function updateHeroStats() {
-    const cell = ALL_FIGURES.filter((f) => f.family === "cell").length;
-    const nat = ALL_FIGURES.filter((f) => f.family === "nature").length;
-    const sci = ALL_FIGURES.filter((f) => f.family === "science").length;
-    const flag = ALL_FIGURES.filter((f) => f.tier === "flagship").length;
-
-    document.getElementById("stat-total").textContent = ALL_FIGURES.length.toLocaleString();
-    document.getElementById("stat-cell").textContent = cell.toLocaleString();
-    document.getElementById("stat-nature").textContent = nat.toLocaleString();
-    document.getElementById("stat-science").textContent = sci.toLocaleString();
-    document.getElementById("stat-flagship").textContent = flag.toLocaleString();
-
-    if (META.updated_at) {
-      els.footerUpdated.textContent = META.updated_at.replace("T", " ").replace("Z", " UTC");
-    }
-  }
-
-  function syncQuickPillsAndTopics() {
-    els.quickStatPills.forEach((btn) => {
-      const qFam = btn.getAttribute("data-quick-family");
-      const qTier = btn.getAttribute("data-quick-tier");
-      if (qFam) {
-        if (qFam === "all") {
-          btn.classList.toggle("active", state.family === "all" && state.tier === "all");
-        } else {
-          btn.classList.toggle("active", state.family === qFam);
+    let list;
+    if (!activeFilters) {
+      list = state.sort === "tier" ? ds.items : ds.items.slice();
+    } else {
+      list = [];
+      const src = ds.items;
+      for (let i = 0; i < src.length; i++) {
+        const f = src[i];
+        if (state.family !== "all" && f.family !== state.family) continue;
+        if (state.tier !== "all" && f.tier !== state.tier) continue;
+        if (state.year !== "all" && String(f.year) !== String(state.year)) continue;
+        if (state.discipline !== "all" && f.discipline !== state.discipline) continue;
+        if (state.pattern !== "all" && f.pattern !== state.pattern) continue;
+        if (activeColorMask && !(f.colorMask & activeColorMask)) continue;
+        if (state.journal !== "all" && f.journal_slug !== state.journal) continue;
+        if (tokens.length) {
+          const hay = getSearchText(f);
+          let ok = true;
+          for (let k = 0; k < tokens.length; k++) {
+            if (!hay.includes(tokens[k])) {
+              ok = false;
+              break;
+            }
+          }
+          if (!ok) continue;
         }
-      } else if (qTier) {
-        btn.classList.toggle("active", state.tier === qTier);
+        list.push(f);
       }
-    });
-
-    const curQ = state.q.trim().toLowerCase();
-    els.topicChips.forEach((chip) => {
-      const topic = (chip.getAttribute("data-topic") || "").toLowerCase();
-      chip.classList.toggle("active", Boolean(topic) && curQ === topic);
-    });
-  }
-
-  function buildJournalDropdown() {
-    const counts = new Map();
-    ALL_FIGURES.forEach((f) => counts.set(f.journal_slug, (counts.get(f.journal_slug) || 0) + 1));
-    const names = new Map();
-    ALL_FIGURES.forEach((f) => names.set(f.journal_slug, f.journal));
-
-    const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
-    els.journalFilter.innerHTML = `<option value="all">${t("allJournals")} (${ALL_FIGURES.length})</option>`;
-    sorted.forEach(([slug, cnt]) => {
-      const opt = document.createElement("option");
-      opt.value = slug;
-      opt.textContent = `${names.get(slug)} (${cnt})`;
-      els.journalFilter.appendChild(opt);
-    });
-    els.journalFilter.value = state.journal;
-  }
-
-  function renderChipGroup(container, options, currentVal, onSelect) {
-    container.innerHTML = "";
-    options.forEach((opt) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "chip" + (String(currentVal) === String(opt.value) ? " active" : "");
-      btn.setAttribute("data-value", opt.value);
-      btn.innerHTML = opt.count != null
-        ? `<span>${opt.label}</span><span class="chip-cnt">${opt.count}</span>`
-        : `<span>${opt.label}</span>`;
-      btn.addEventListener("click", () => onSelect(opt.value));
-      container.appendChild(btn);
-    });
-  }
-
-  function renderAllFilterChips() {
-    const countBy = (key) => {
-      const m = {};
-      ALL_FIGURES.forEach((f) => {
-        const k = String(f[key]);
-        m[k] = (m[k] || 0) + 1;
-      });
-      return m;
-    };
-    const famC = countBy("family");
-    const tierC = countBy("tier");
-    const yrC = countBy("year");
-    const discC = countBy("discipline");
-    const patC = countBy("pattern");
-
-    renderChipGroup(
-      els.familyChips,
-      [
-        { value: "all", label: t("all"), count: ALL_FIGURES.length },
-        { value: "cell", label: t("family.cell"), count: famC.cell || 0 },
-        { value: "nature", label: t("family.nature"), count: famC.nature || 0 },
-        { value: "science", label: t("family.science"), count: famC.science || 0 },
-      ],
-      state.family,
-      (v) => { state.family = v; applyFilters(); }
-    );
-
-    renderChipGroup(
-      els.tierChips,
-      [
-        { value: "all", label: t("all") },
-        { value: "flagship", label: t("tier.flagship"), count: tierC.flagship || 0 },
-        { value: "subjournal", label: t("tier.subjournal"), count: tierC.subjournal || 0 },
-        { value: "oa-series", label: t("tier.oa-series"), count: tierC["oa-series"] || 0 },
-      ],
-      state.tier,
-      (v) => { state.tier = v; applyFilters(); }
-    );
-
-    const years = (META.years && META.years.length ? META.years : [2026, 2025, 2024]).map(String);
-    renderChipGroup(
-      els.yearChips,
-      [{ value: "all", label: t("all") }].concat(
-        years.map((y) => ({ value: y, label: y, count: yrC[y] || 0 }))
-      ),
-      state.year,
-      (v) => { state.year = v; applyFilters(); }
-    );
-
-    const discs = ["bio-med", "phys-eng", "energy-env", "mat-chem", "ai-comp", "inter-soc"];
-    renderChipGroup(
-      els.disciplineChips,
-      [{ value: "all", label: t("all") }].concat(
-        discs.map((d) => ({ value: d, label: t(`disc.${d}`), count: discC[d] || 0 }))
-      ),
-      state.discipline,
-      (v) => { state.discipline = v; applyFilters(); }
-    );
-
-    const pats = ["graphical-abstract", "mechanism", "pipeline", "multipanel", "characterization"];
-    renderChipGroup(
-      els.patternChips,
-      [{ value: "all", label: t("all") }].concat(
-        pats.map((p) => ({ value: p, label: t(`pat.${p}`), count: patC[p] || 0 }))
-      ),
-      state.pattern,
-      (v) => { state.pattern = v; applyFilters(); }
-    );
-  }
-
-  function renderActiveFilterTags() {
-    if (!els.activeFilterTags) return;
-    els.activeFilterTags.innerHTML = "";
-    const active = [];
-    if (state.family !== "all") active.push({ label: t(`family.${state.family}`), clear: () => { state.family = "all"; } });
-    if (state.tier !== "all") active.push({ label: t(`tier.${state.tier}`), clear: () => { state.tier = "all"; } });
-    if (state.year !== "all") active.push({ label: state.year, clear: () => { state.year = "all"; } });
-    if (state.discipline !== "all") active.push({ label: t(`disc.${state.discipline}`), clear: () => { state.discipline = "all"; } });
-    if (state.pattern !== "all") active.push({ label: t(`pat.${state.pattern}`), clear: () => { state.pattern = "all"; } });
-    if (state.journal !== "all") {
-      const opt = els.journalFilter.options[els.journalFilter.selectedIndex];
-      const lbl = opt ? opt.textContent.replace(/\s*\(\d+\)$/, "") : state.journal;
-      active.push({ label: lbl, clear: () => { state.journal = "all"; els.journalFilter.value = "all"; } });
-    }
-    if (state.q.trim()) {
-      active.push({ label: `"${state.q.trim()}"`, clear: () => { state.q = ""; els.search.value = ""; } });
     }
 
-    active.forEach((item) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "active-tag";
-      btn.innerHTML = `<span>${escapeHtml(item.label)}</span><span aria-hidden="true">×</span>`;
-      btn.addEventListener("click", () => {
-        item.clear();
-        applyFilters();
-      });
-      els.activeFilterTags.appendChild(btn);
-    });
-  }
-
-  function getPubDateKey(fig) {
-    return String(fig.pub_date || `${fig.year || 0}-01-01`);
-  }
-
-  function applyFilters() {
-    const q = state.q.trim().toLowerCase();
-    const tierOrder = { flagship: 0, subjournal: 1, "oa-series": 2 };
-
-    let list = ALL_FIGURES.filter((f) => {
-      if (state.family !== "all" && f.family !== state.family) return false;
-      if (state.tier !== "all" && f.tier !== state.tier) return false;
-      if (state.year !== "all" && String(f.year) !== String(state.year)) return false;
-      if (state.discipline !== "all" && f.discipline !== state.discipline) return false;
-      if (state.pattern !== "all" && f.pattern !== state.pattern) return false;
-      if (state.journal !== "all" && f.journal_slug !== state.journal) return false;
-      if (q) {
-        const hay = `${f.title} ${f.journal} ${f.caption} ${f.doi} ${f.pmcid} ${(f.authors || []).join(" ")}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    list.sort((a, b) => {
-      if (state.sort === "tier") {
-        return (tierOrder[a.tier] - tierOrder[b.tier]) || getPubDateKey(b).localeCompare(getPubDateKey(a)) || ((b.citations || 0) - (a.citations || 0));
-      }
-      if (state.sort === "citations") {
-        return ((b.citations || 0) - (a.citations || 0)) || getPubDateKey(b).localeCompare(getPubDateKey(a));
-      }
-      if (state.sort === "title") {
-        return a.title.localeCompare(b.title);
-      }
-      return getPubDateKey(b).localeCompare(getPubDateKey(a)) || (tierOrder[a.tier] - tierOrder[b.tier]) || ((b.citations || 0) - (a.citations || 0));
-    });
+    if (state.sort === "shuffle") {
+      list = list === ds.items ? ds.items.slice() : list;
+      shuffleArray(list, state.shuffleSeed);
+    } else if (state.sort === "year") {
+      list.sort((a, b) => (b.dateNum - a.dateNum) || (a.tierNum - b.tierNum) || (b.citations - a.citations));
+    } else if (state.sort === "citations") {
+      list.sort((a, b) => (b.citations - a.citations) || (b.dateNum - a.dateNum));
+    } else if (state.sort === "title") {
+      list.sort((a, b) => a.title.localeCompare(b.title));
+    }
+    // Note: state.sort === "tier" skips .sort() completely because bundles are pre-sorted!
 
     state.filtered = list;
     state.renderedCount = 0;
 
-    const hasActive =
-      state.family !== "all" ||
-      state.tier !== "all" ||
-      state.year !== "all" ||
-      state.discipline !== "all" ||
-      state.pattern !== "all" ||
-      state.journal !== "all" ||
-      Boolean(q);
-
-    els.resetTop.hidden = !hasActive;
+    els.resetTop.hidden = !activeFilters;
     els.clearSearch.hidden = !state.q;
-    els.resultCount.textContent = t("showing")
-      .replace("{n}", list.length.toLocaleString())
-      .replace("{total}", ALL_FIGURES.length.toLocaleString());
 
+    if (ds.loadedFull) {
+      els.resultCount.textContent = t("showing")
+        .replace("{n}", list.length.toLocaleString())
+        .replace("{total}", ds.items.length.toLocaleString());
+    } else {
+      const bc = getActiveBootCounts();
+      els.resultCount.textContent = `${(bc.total || ds.items.length).toLocaleString()} · ${t("showingLoading")}`;
+    }
+
+    syncSectionUi();
+    renderColorChips();
     renderAllFilterChips();
     renderActiveFilterTags();
     syncQuickPillsAndTopics();
     syncQueryParams();
 
-    if (window.scrollY > 360) {
+    if (!preserveScroll && window.scrollY > 360) {
       window.scrollTo({ top: 0, behavior: "auto" });
     }
 
@@ -575,18 +1128,19 @@
 
     const w = fig.w > 0 ? fig.w : 1200;
     const h = fig.h > 0 ? fig.h : 800;
-    const flagshipPill =
-      fig.tier === "flagship"
-        ? `<span class="tier-star-pill" title="Flagship">★ Flagship</span>`
-        : "";
+    const flagshipPill = fig.tier === "flagship"
+      ? `<span class="tier-star-pill" title="Flagship">★ Flagship</span>`
+      : "";
 
-    const firstAuthor = (fig.authors && fig.authors[0]) ? fig.authors[0] : "";
+    const firstAuthor = fig.authorsStr ? fig.authorsStr.split(",")[0].trim() : "";
+    const hasMoreAuthors = fig.authorsStr && fig.authorsStr.includes(",");
     const bylineParts = [];
-    if (firstAuthor) bylineParts.push(fig.authors.length > 1 ? `${firstAuthor} et al.` : firstAuthor);
+    if (firstAuthor) bylineParts.push(hasMoreAuthors ? `${firstAuthor} et al.` : firstAuthor);
     if (fig.doi) bylineParts.push(fig.doi);
     const byline = bylineParts.join(" · ");
 
     const dimsText = `${w}×${h}` + (fig.citations > 0 ? ` · Cited ${fig.citations}` : "");
+    const isSaved = savedSet.has(fig.id);
 
     const curated = isCurated(fig);
     if (curated) card.setAttribute("data-curated", "1");
@@ -610,14 +1164,27 @@
         </div>
         <div class="card-palette-row">
           <div class="swatch-bar">${swatchesHtml}</div>
-          <button class="card-py-btn" type="button" title="Copy Python palette">Py</button>
+          <button class="card-py-btn" type="button" data-idx="${idx}" title="Copy Python palette">Py</button>
         </div>
       </div>`
       : `
       <div class="card-palette">
         <div class="swatch-bar">${swatchesHtml}</div>
-        <button class="card-py-btn" type="button" title="Copy Python palette">Py</button>
+        <button class="card-py-btn" type="button" data-idx="${idx}" title="Copy Python palette">Py</button>
       </div>`;
+
+    let extraTagHtml = "";
+    if (fig.sec === "hero" && PAPER_RESULT_COUNTS[fig.id]) {
+      const cnt = PAPER_RESULT_COUNTS[fig.id];
+      const lbl = state.lang === "zh" ? `📊 +${cnt} 结果图` : `📊 +${cnt} Results`;
+      extraTagHtml = `<button type="button" class="mini-tag" data-open-paper-res="${escapeHtml(fig.doi)}">${lbl}</button>`;
+    } else if (fig.sec === "results" && fig.elements && fig.elements.length) {
+      extraTagHtml = fig.elements.slice(0, 2)
+        .map((el) => `<button type="button" class="mini-tag" data-filter-elem="${escapeHtml(el)}">#${escapeHtml(el)}</button>`)
+        .join("");
+    }
+
+    const eagerAttrs = idx < 8 ? `loading="eager" fetchpriority="high"` : `loading="lazy"`;
 
     card.innerHTML = `
       <div class="card-header-bar">
@@ -629,73 +1196,24 @@
         <span class="card-header-right">
           ${flagshipPill}
           <span class="fig-lbl-pill">${escapeHtml(fig.figure_label || "Fig. 1")}</span>
+          <button type="button" class="card-save-btn${isSaved ? " saved" : ""}" data-fid="${escapeHtml(fig.id)}" title="${escapeHtml(isSaved ? t("lb.saveAdded") : t("lb.saveAdd"))}">${isSaved ? "★" : "☆"}</button>
         </span>
       </div>
-      <div class="fig-thumb-wrap" data-idx="${idx}">
-        <img src="${fig.image}" alt="${escapeHtml(fig.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="${w}" height="${h}" style="aspect-ratio: ${w} / ${h};">
+      <div class="fig-thumb-wrap" data-open-idx="${idx}">
+        <img src="${fig.image}" alt="${escapeHtml(fig.title)}" ${eagerAttrs} decoding="async" referrerpolicy="no-referrer" width="${w}" height="${h}" style="aspect-ratio: ${w} / ${h};" data-fallback-lbl="${escapeHtml(fig.journal + " · " + (fig.figure_label || "Fig. 1"))}">
         <span class="thumb-dims-pill">${escapeHtml(dimsText)}</span>
       </div>
       <div class="fig-body">
-        <h3 class="fig-title" data-idx="${idx}" title="${escapeHtml(fig.title)}">${escapeHtml(fig.title)}</h3>
+        <h3 class="fig-title" data-open-idx="${idx}" title="${escapeHtml(fig.title)}">${escapeHtml(fig.title)}</h3>
         ${byline ? `<div class="fig-byline" title="${escapeHtml(byline)}">${escapeHtml(byline)}</div>` : ""}
         <div class="fig-tags">
-          <button type="button" class="mini-tag" data-filter-disc="${fig.discipline}">${t("disc." + fig.discipline)}</button>
-          <button type="button" class="mini-tag" data-filter-pat="${fig.pattern}">${t("pat." + fig.pattern)}</button>
+          <button type="button" class="mini-tag" data-filter-disc="${fig.discipline}">${escapeHtml(t("disc." + fig.discipline))}</button>
+          <button type="button" class="mini-tag" data-filter-pat="${fig.pattern}">${escapeHtml(patLabel(fig.sec, fig.pattern))}</button>
+          ${extraTagHtml}
         </div>
       </div>
       ${paletteHtml}
     `;
-
-    const imgEl = card.querySelector("img");
-    imgEl.addEventListener("error", () => {
-      if (imgEl.dataset.fallbackDone) return;
-      imgEl.dataset.fallbackDone = "1";
-      const fb = document.createElement("div");
-      fb.className = "fig-img-fallback";
-      fb.textContent = `${fig.journal} · ${fig.figure_label || "Figure 1"}`;
-      imgEl.replaceWith(fb);
-    });
-
-    card.querySelector(".fig-thumb-wrap").addEventListener("click", () => openLightbox(idx));
-    card.querySelector(".fig-title").addEventListener("click", () => openLightbox(idx));
-
-    const discBtn = card.querySelector("[data-filter-disc]");
-    if (discBtn) {
-      discBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        state.discipline = fig.discipline;
-        applyFilters();
-      });
-    }
-    const patBtn = card.querySelector("[data-filter-pat]");
-    if (patBtn) {
-      patBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        state.pattern = fig.pattern;
-        applyFilters();
-      });
-    }
-
-    const agentLink = card.querySelector(".agent-json-link");
-    if (agentLink) {
-      agentLink.addEventListener("click", (e) => e.stopPropagation());
-    }
-
-    card.querySelectorAll(".swatch-segment").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const hex = btn.getAttribute("data-hex");
-        copyText(hex, hex);
-      });
-    });
-
-    const pyBtn = card.querySelector(".card-py-btn");
-    if (pyBtn) {
-      pyBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        copyText(`palette = ${JSON.stringify(getEffectivePaletteHexes(fig))}`, "Python palette");
-      });
-    }
 
     return card;
   }
@@ -703,7 +1221,7 @@
   function checkSentinelVisible() {
     if (state.renderedCount >= state.filtered.length || els.sentinel.hidden) return;
     const rect = els.sentinel.getBoundingClientRect();
-    if (rect.top <= window.innerHeight + 420) {
+    if (rect.top <= window.innerHeight + 480) {
       renderNextBatch();
     }
   }
@@ -720,7 +1238,7 @@
   function renderNextBatch() {
     if (state.renderedCount >= state.filtered.length) {
       els.sentinel.hidden = true;
-      if (state.filtered.length > 0) {
+      if (state.filtered.length > 0 && dataStore[state.section].loadedFull) {
         els.endHint.hidden = false;
         els.endHint.textContent = t("endHint").replace("{n}", state.filtered.length.toLocaleString());
       }
@@ -754,10 +1272,11 @@
 
     const more = state.renderedCount < state.filtered.length;
     els.sentinel.hidden = !more;
-    if (!more && state.filtered.length > 0) {
+    if (!more && state.filtered.length > 0 && dataStore[state.section].loadedFull) {
       els.endHint.hidden = false;
       els.endHint.textContent = t("endHint").replace("{n}", state.filtered.length.toLocaleString());
     } else if (more) {
+      els.endHint.hidden = true;
       scheduleScrollCheck();
     }
   }
@@ -765,7 +1284,7 @@
   function setLayoutMode(mode) {
     if (!LAYOUT_MODES.includes(mode)) return;
     state.layout = mode;
-    localStorage.setItem("cns_layout", state.layout);
+    safeLsSet("cns_layout", state.layout);
     applyLayout();
     const prevCount = state.renderedCount || PAGE_SIZE;
     state.renderedCount = 0;
@@ -776,10 +1295,55 @@
     }
   }
 
-  function openLightbox(idx) {
-    if (idx < 0 || idx >= state.filtered.length) return;
-    state.lbIndex = idx;
-    const fig = state.filtered[idx];
+  function switchSection(nextSec) {
+    if (nextSec !== "hero" && nextSec !== "results") return;
+    if (state.section === nextSec) return;
+    state.section = nextSec;
+    // Reset section-specific pattern filter when switching between Hero & Results
+    state.pattern = "all";
+    updateSectionHeaderStats();
+    buildJournalDropdown();
+    applyFilters();
+    loadBundle(nextSec);
+  }
+
+  function preloadNeighbor(idx) {
+    const f = state.filtered[idx];
+    if (!f || !f.image) return;
+    const im = new Image();
+    im.referrerPolicy = "no-referrer";
+    im.src = f.image;
+  }
+
+  function renderSamePaperBar(fig) {
+    if (!els.lbPaperFigs || !els.lbPaperFigsList || !fig || !fig.doi) {
+      if (els.lbPaperFigs) els.lbPaperFigs.hidden = true;
+      return;
+    }
+    const list = (paperDoiMap.get(fig.doi.toLowerCase()) || []).slice().sort((a, b) => (a.fig_num - b.fig_num) || a.id.localeCompare(b.id));
+    if (list.length <= 1) {
+      els.lbPaperFigs.hidden = true;
+      els.lbPaperFigsList.innerHTML = "";
+      return;
+    }
+    els.lbPaperFigsList.innerHTML = "";
+    list.forEach((pf) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lb-paper-fig-pill" + (pf.id === fig.id ? " active" : "");
+      btn.textContent = pf.figure_label || `Fig. ${pf.fig_num || 1}`;
+      btn.addEventListener("click", () => {
+        showFigureInLightbox(pf, state.lbIndex);
+      });
+      els.lbPaperFigsList.appendChild(btn);
+    });
+    els.lbPaperFigs.hidden = false;
+  }
+
+  function showFigureInLightbox(fig, idx) {
+    if (!fig) return;
+    state.lbIndex = typeof idx === "number" ? idx : -1;
+    state.lbActiveFig = fig;
 
     els.lbImgWrap.classList.remove("zoomed");
     els.lbImg.referrerPolicy = "no-referrer";
@@ -789,7 +1353,7 @@
       const hi = new Image();
       hi.referrerPolicy = "no-referrer";
       hi.onload = () => {
-        if (state.lbIndex === idx) els.lbImg.src = fig.highres;
+        if (state.lbActiveFig && state.lbActiveFig.id === fig.id) els.lbImg.src = fig.highres;
       };
       hi.onerror = () => {};
       hi.src = fig.highres;
@@ -800,15 +1364,21 @@
     els.lbTier.textContent = t(`tier.${fig.tier}`);
     els.lbYear.textContent = fig.year;
     els.lbDiscipline.textContent = t(`disc.${fig.discipline}`);
-    els.lbPattern.textContent = t(`pat.${fig.pattern}`);
+    els.lbPattern.textContent = patLabel(fig.sec, fig.pattern);
     els.lbLicense.textContent = fig.license || "OA";
 
     els.lbTitle.textContent = fig.title;
     els.lbJournalMeta.textContent = `${fig.journal} · ${fig.pub_date || fig.year} · Citations: ${fig.citations || 0} · ${fig.doi}`;
-    els.lbAuthors.textContent = (fig.authors || []).join(", ");
+    els.lbAuthors.textContent = fig.authorsStr || "";
     els.lbFigLabel.textContent = fig.figure_label || "Fig. 1";
     els.lbDims.textContent = `${fig.w} × ${fig.h} px`;
     els.lbCaption.textContent = fig.caption || "(No caption text available)";
+
+    if (els.lbSaveBtn) {
+      const isSaved = savedSet.has(fig.id);
+      els.lbSaveBtn.classList.toggle("saved", isSaved);
+      els.lbSaveBtn.textContent = isSaved ? t("lb.saveAdded") : t("lb.saveAdd");
+    }
 
     const curated = isCurated(fig);
     if (els.lbPaletteTitle) {
@@ -870,37 +1440,135 @@
       els.lbOpenPmc.hidden = true;
     }
 
+    // Load companion section lazily so Same-Paper switcher populates across Fig. 1 <-> Fig. 2-4
+    renderSamePaperBar(fig);
+    const companion = fig.sec === "hero" ? "results" : "hero";
+    if (!dataStore[companion].loadedFull) {
+      loadBundle(companion);
+    }
+
+    if (typeof idx === "number" && idx >= 0) {
+      preloadNeighbor(idx + 1);
+      preloadNeighbor(idx - 1);
+    }
+
     els.lb.hidden = false;
     document.body.style.overflow = "hidden";
+  }
+
+  function openLightbox(idx) {
+    if (idx < 0 || idx >= state.filtered.length) return;
+    showFigureInLightbox(state.filtered[idx], idx);
   }
 
   function closeLightbox() {
     els.lb.hidden = true;
     state.lbIndex = -1;
+    state.lbActiveFig = null;
     document.body.style.overflow = "";
     if (window.location.hash && window.location.hash.startsWith("#fig=")) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
 
+  function findFigureById(id) {
+    if (!id) return null;
+    return dataStore.hero.byId.get(id) || dataStore.results.byId.get(id) || null;
+  }
+
   function openFigureById(targetId) {
     if (!targetId) return;
-    let idx = state.filtered.findIndex((f) => f.id === targetId);
-    if (idx < 0 && ALL_FIGURES.some((f) => f.id === targetId)) {
-      resetAll();
-      idx = state.filtered.findIndex((f) => f.id === targetId);
-    }
-    if (idx >= 0) {
-      openLightbox(idx);
-    }
+    const tryOpen = () => {
+      if (state.lbActiveFig && state.lbActiveFig.id === targetId && !els.lb.hidden) {
+        return true;
+      }
+      const idx = state.filtered.findIndex((f) => f.id === targetId);
+      if (idx >= 0) {
+        openLightbox(idx);
+        return true;
+      }
+      const fig = findFigureById(targetId);
+      if (fig) {
+        showFigureInLightbox(fig, -1);
+        return true;
+      }
+      return false;
+    };
+
+    if (tryOpen()) return;
+    loadBundle("hero", tryOpen);
+    loadBundle("results", tryOpen);
   }
 
   function openDeepLinkedFigure() {
     openFigureById(getDeepLinkFigureId());
   }
 
+  function buildPythonSnippet(fig) {
+    const pal = getEffectivePaletteHexes(fig);
+    return [
+      `# ${fig.journal} (${fig.pub_date || fig.year}) - ${fig.figure_label || "Fig. 1"} | ${fig.doi}`,
+      `import matplotlib.pyplot as plt`,
+      `import seaborn as sns`,
+      `palette = ${JSON.stringify(pal)}`,
+      `sns.set_theme(style="ticks", context="paper")`,
+      `sns.set_palette(palette)`,
+      `plt.rcParams["axes.spines.top"] = False`,
+      `plt.rcParams["axes.spines.right"] = False`,
+    ].join("\n");
+  }
+
+  function buildRSnippet(fig) {
+    const pal = getEffectivePaletteHexes(fig);
+    const vec = `c(${pal.map((c) => `"${c}"`).join(", ")})`;
+    return [
+      `# ${fig.journal} (${fig.pub_date || fig.year}) - ${fig.figure_label || "Fig. 1"} | ${fig.doi}`,
+      `library(ggplot2)`,
+      `palette <- ${vec}`,
+      `scale_color_manual(values = palette)`,
+      `scale_fill_manual(values = palette)`,
+    ].join("\n");
+  }
+
+  function buildFigureReplicationPrompt(fig) {
+    const pal = getEffectivePaletteHexes(fig);
+    const roleHint = isCurated(fig)
+      ? JSON.stringify(fig.palette_curated.roles)
+      : JSON.stringify(pal);
+    const notes = isCurated(fig) ? fig.palette_curated.layout_notes : (fig.caption || "");
+    if (state.lang === "en") {
+      return [
+        `Please help me design a publication-grade scientific figure inspired by ${fig.journal} (${fig.pub_date || fig.year}, ${fig.figure_label || "Fig. 1"}):`,
+        `- Visual paradigm: ${patLabel(fig.sec, fig.pattern)} | Discipline: ${t("disc." + fig.discipline)}`,
+        `- Canvas size / aspect ratio: ${fig.w} x ${fig.h} px`,
+        `- Color palette: ${roleHint}`,
+        `- Reference HD image: ${fig.highres || fig.image}`,
+        notes ? `- Reference notes: ${notes}` : "",
+        `Keep multi-panel typography crisp (Arial/Helvetica, bold a/b/c panel labels), remove top/right spines, and provide complete matplotlib/ggplot2 code.`,
+      ].filter(Boolean).join("\n");
+    }
+    return [
+      `请参考这篇 ${fig.journal}（${fig.pub_date || fig.year} · ${fig.figure_label || "Fig. 1"}）顶刊大图为我设计科研绘图与完整代码：`,
+      `- 视觉范式：${patLabel(fig.sec, fig.pattern)} ｜ 学科方向：${t("disc." + fig.discipline)}`,
+      `- 构图画幅参考：${fig.w} × ${fig.h} px`,
+      `- 推荐实测配色：${roleHint}`,
+      `- 高清参考图：${fig.highres || fig.image}`,
+      notes ? `- 图注与版式说明：${notes}` : "",
+      `要求：严格使用上述配色、a/b/c 子图规范标注、无上/右冗余边框，并输出可直接运行的 matplotlib / ggplot2 代码。`,
+    ].filter(Boolean).join("\n");
+  }
+
   function getAllCuratedFigures() {
-    return ALL_FIGURES.filter(isCurated).sort((a, b) => {
+    return CURATED_RAW.map((raw) => {
+      const found = dataStore.hero.byId.get(raw.id);
+      if (found) return found;
+      return Object.assign({}, raw, {
+        sec: "hero",
+        authorsStr: (raw.authors || []).join(", "),
+        palette: raw.palette || [],
+        palette_curated: raw.palette_curated,
+      });
+    }).sort((a, b) => {
       const ja = JOURNAL_SORT_ORDER[a.journal] ?? 99;
       const jb = JOURNAL_SORT_ORDER[b.journal] ?? 99;
       return ja - jb || b.year - a.year || a.id.localeCompare(b.id);
@@ -913,14 +1581,14 @@
         "Please fetch verified Nature/Science/Cell flagship figure palettes and layout blueprints from the CNS Paper Figure Gallery static Agent API:",
         `- Lightweight index: ${PUBLIC_API_BASE}/index.json`,
         `- Full curated bundle (roles + layout_notes): ${PUBLIC_API_BASE}/curated.json`,
-        "Select the entry that best matches my research domain and figure type, strictly follow palette.roles (primary / accent / neutral / background) and reference.layout_notes, and generate the plotting code."
+        "Select the entry that best matches my research domain and figure type, strictly follow palette.roles (primary / accent / neutral / background) and reference.layout_notes, and generate the plotting code.",
       ].join("\n");
     }
     return [
       "请从 CNS Paper Figure Gallery 静态 Agent 接口读取已核对的 Nature/Science/Cell 正刊主图配色与版式参考：",
       `- 轻量索引：${PUBLIC_API_BASE}/index.json`,
       `- 全量精选（含色板角色与版式说明）：${PUBLIC_API_BASE}/curated.json`,
-      "请结合我的研究方向与图表类型，从中挑选最匹配的正刊条目，严格按 palette.roles（primary / accent / neutral / background）与 reference.layout_notes 设计配图并输出绘图代码。"
+      "请结合我的研究方向与图表类型，从中挑选最匹配的正刊条目，严格按 palette.roles（primary / accent / neutral / background）与 reference.layout_notes 设计配图并输出绘图代码。",
     ].join("\n");
   }
 
@@ -959,12 +1627,8 @@
   function renderPaletteStudioCards(curatedAll) {
     els.pmGrid.innerHTML = "";
     const items = curatedAll.filter((fig) => {
-      if (state.pmFilter === "cb-safe") {
-        return Boolean(fig.palette_curated && fig.palette_curated.colorblind_safe);
-      }
-      if (state.pmFilter !== "all") {
-        return fig.journal === state.pmFilter;
-      }
+      if (state.pmFilter === "cb-safe") return Boolean(fig.palette_curated && fig.palette_curated.colorblind_safe);
+      if (state.pmFilter !== "all") return fig.journal === state.pmFilter;
       return true;
     });
 
@@ -1031,12 +1695,8 @@
           copyText(hex, hex);
         });
       });
-      card.querySelector(".pm-copy-py").addEventListener("click", () => {
-        copyText(`palette = ${JSON.stringify(pal)}`, "Python palette");
-      });
-      card.querySelector(".pm-copy-r").addEventListener("click", () => {
-        copyText(`palette <- c(${pal.map((c) => `"${c}"`).join(", ")})`, "R vector");
-      });
+      card.querySelector(".pm-copy-py").addEventListener("click", () => copyText(`palette = ${JSON.stringify(pal)}`, "Python palette"));
+      card.querySelector(".pm-copy-r").addEventListener("click", () => copyText(`palette <- c(${pal.map((c) => `"${c}"`).join(", ")})`, "R vector"));
       card.querySelector(".pm-copy-css").addEventListener("click", () => {
         const cssLines = [];
         (roles.primary || []).forEach((c, i) => cssLines.push(`--cns-primary-${i + 1}: ${String(c).toUpperCase()};`));
@@ -1067,12 +1727,86 @@
     els.pm.hidden = false;
   }
 
+  function resolveSavedFigures() {
+    const out = [];
+    savedOrder.forEach((id) => {
+      const f = findFigureById(id);
+      if (f) out.push(f);
+    });
+    return out;
+  }
+
+  function renderSavedBoard() {
+    if (!els.bmGrid || !els.bmCount) return;
+    const figs = resolveSavedFigures();
+    els.bmCount.textContent = t("bm.count").replace("{n}", String(savedSet.size));
+    els.bmGrid.innerHTML = "";
+    if (!figs.length) {
+      els.bmGrid.innerHTML = `<div class="pm-empty">${escapeHtml(t("bm.empty"))}</div>`;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    figs.forEach((fig) => {
+      const card = document.createElement("div");
+      card.className = "bm-card";
+      const pal = getEffectivePaletteHexes(fig);
+      const swatchHtml = pal
+        .map((c) => `<button class="swatch-segment" type="button" style="background:${c}" data-hex="${c}" title="${c}"></button>`)
+        .join("");
+
+      card.innerHTML = `
+        <div class="bm-card-head">
+          <span class="card-journal-pill">
+            <span class="journal-bar bar-${fig.family}"></span>
+            <span>${escapeHtml(fig.journal_short || fig.journal)} · ${escapeHtml(fig.figure_label || "Fig. 1")}</span>
+          </span>
+          <button type="button" class="mini-btn bm-remove-btn" data-remove-id="${escapeHtml(fig.id)}">${escapeHtml(t("bm.remove"))}</button>
+        </div>
+        <img class="bm-card-thumb" src="${fig.image}" alt="${escapeHtml(fig.title)}" loading="lazy" referrerpolicy="no-referrer">
+        <div class="bm-card-title" title="${escapeHtml(fig.title)}">${escapeHtml(fig.title)}</div>
+        <div class="swatch-bar">${swatchHtml}</div>
+        <div class="bm-card-foot">
+          <button type="button" class="mini-btn bm-py-btn">Python</button>
+          <button type="button" class="mini-btn pm-inspect-btn">${escapeHtml(t("pm.viewLightbox"))}</button>
+        </div>
+      `;
+
+      card.querySelectorAll(".swatch-segment").forEach((sw) => {
+        sw.addEventListener("click", () => copyText(sw.getAttribute("data-hex"), sw.getAttribute("data-hex")));
+      });
+      card.querySelector(".bm-py-btn").addEventListener("click", () => copyText(buildPythonSnippet(fig), "Python code"));
+      card.querySelector(".bm-remove-btn").addEventListener("click", () => {
+        toggleSavedFigure(fig.id);
+        renderSavedBoard();
+      });
+      const inspect = () => {
+        els.bm.hidden = true;
+        showFigureInLightbox(fig, -1);
+      };
+      card.querySelector(".bm-card-thumb").addEventListener("click", inspect);
+      card.querySelector(".bm-card-title").addEventListener("click", inspect);
+      card.querySelector(".pm-inspect-btn").addEventListener("click", inspect);
+      frag.appendChild(card);
+    });
+    els.bmGrid.appendChild(frag);
+  }
+
+  function openSavedBoard() {
+    if (!els.bm) return;
+    renderSavedBoard();
+    els.bm.hidden = false;
+    loadBundle("hero", () => { if (!els.bm.hidden) renderSavedBoard(); });
+    loadBundle("results", () => { if (!els.bm.hidden) renderSavedBoard(); });
+  }
+
   function resetAll() {
     state.family = "all";
     state.tier = "all";
     state.year = "all";
     state.discipline = "all";
     state.pattern = "all";
+    state.color = "all";
     state.journal = "all";
     state.q = "";
     els.search.value = "";
@@ -1088,7 +1822,112 @@
       .replace(/"/g, "&quot;");
   }
 
-  // Event wiring
+  // Event delegation on #gallery (replaces hundreds of per-card listeners)
+  els.gallery.addEventListener("click", (e) => {
+    const saveBtn = e.target.closest(".card-save-btn");
+    if (saveBtn) {
+      e.stopPropagation();
+      toggleSavedFigure(saveBtn.getAttribute("data-fid"));
+      return;
+    }
+
+    const swatchBtn = e.target.closest(".swatch-segment");
+    if (swatchBtn) {
+      e.stopPropagation();
+      const hex = swatchBtn.getAttribute("data-hex");
+      copyText(hex, hex);
+      return;
+    }
+
+    const pyBtn = e.target.closest(".card-py-btn");
+    if (pyBtn) {
+      e.stopPropagation();
+      const idx = Number(pyBtn.getAttribute("data-idx"));
+      const fig = state.filtered[idx];
+      if (fig) copyText(`palette = ${JSON.stringify(getEffectivePaletteHexes(fig))}`, "Python palette");
+      return;
+    }
+
+    const agentLink = e.target.closest(".agent-json-link");
+    if (agentLink) {
+      e.stopPropagation();
+      return;
+    }
+
+    const discBtn = e.target.closest("[data-filter-disc]");
+    if (discBtn) {
+      e.stopPropagation();
+      state.discipline = discBtn.getAttribute("data-filter-disc");
+      applyFilters();
+      return;
+    }
+
+    const patBtn = e.target.closest("[data-filter-pat]");
+    if (patBtn) {
+      e.stopPropagation();
+      state.pattern = patBtn.getAttribute("data-filter-pat");
+      applyFilters();
+      return;
+    }
+
+    const elemBtn = e.target.closest("[data-filter-elem]");
+    if (elemBtn) {
+      e.stopPropagation();
+      state.q = elemBtn.getAttribute("data-filter-elem");
+      els.search.value = state.q;
+      applyFilters();
+      return;
+    }
+
+    const openResBtn = e.target.closest("[data-open-paper-res]");
+    if (openResBtn) {
+      e.stopPropagation();
+      const doiKey = (openResBtn.getAttribute("data-open-paper-res") || "").toLowerCase();
+      loadBundle("results", () => {
+        const list = paperDoiMap.get(doiKey) || [];
+        const resFig = list.find((f) => f.sec === "results") || list[0];
+        if (resFig) showFigureInLightbox(resFig, -1);
+      });
+      return;
+    }
+
+    const openEl = e.target.closest("[data-open-idx]");
+    if (openEl) {
+      openLightbox(Number(openEl.getAttribute("data-open-idx")));
+    }
+  });
+
+  // Delegated capture error fallback for gallery images
+  els.gallery.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG" || img.dataset.fallbackDone) return;
+      img.dataset.fallbackDone = "1";
+      const fb = document.createElement("div");
+      fb.className = "fig-img-fallback";
+      fb.textContent = img.getAttribute("data-fallback-lbl") || "CNS Figure";
+      img.replaceWith(fb);
+    },
+    true
+  );
+
+  // Header & Console event wiring
+  if (els.sectionTabs) {
+    els.sectionTabs.querySelectorAll(".section-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchSection(btn.getAttribute("data-section")));
+    });
+  }
+
+  if (els.shuffleBtn) {
+    els.shuffleBtn.addEventListener("click", () => {
+      state.sort = "shuffle";
+      state.shuffleSeed = (state.shuffleSeed + 1) | 0;
+      if (els.sort) els.sort.value = "shuffle";
+      applyFilters();
+    });
+  }
+
   els.quickStatPills.forEach((btn) => {
     btn.addEventListener("click", () => {
       const qFam = btn.getAttribute("data-quick-family");
@@ -1108,11 +1947,7 @@
   els.topicChips.forEach((chip) => {
     chip.addEventListener("click", () => {
       const topic = chip.getAttribute("data-topic") || "";
-      if (state.q.trim().toLowerCase() === topic.toLowerCase()) {
-        state.q = "";
-      } else {
-        state.q = topic;
-      }
+      state.q = state.q.trim().toLowerCase() === topic.toLowerCase() ? "" : topic;
       els.search.value = state.q;
       applyFilters();
     });
@@ -1121,22 +1956,25 @@
   if (els.toggleFiltersBtn) {
     els.toggleFiltersBtn.addEventListener("click", () => {
       state.filtersCollapsed = !state.filtersCollapsed;
-      localStorage.setItem("cns_filters_collapsed", state.filtersCollapsed ? "1" : "0");
+      safeLsSet("cns_filters_collapsed", state.filtersCollapsed ? "1" : "0");
       applyFiltersCollapseState();
     });
   }
 
   els.search.addEventListener("input", () => {
     state.q = els.search.value;
-    applyFilters();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => applyFilters(), 110);
   });
   els.clearSearch.addEventListener("click", () => {
+    clearTimeout(searchTimer);
     state.q = "";
     els.search.value = "";
     applyFilters();
   });
   els.sort.addEventListener("change", () => {
     state.sort = els.sort.value;
+    if (state.sort === "shuffle") state.shuffleSeed = (state.shuffleSeed + 1) | 0;
     applyFilters();
   });
   els.journalFilter.addEventListener("change", () => {
@@ -1156,77 +1994,109 @@
 
   els.langToggle.addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
-    localStorage.setItem("cns_lang", state.lang);
+    safeLsSet("cns_lang", state.lang);
     applyTranslations();
     buildJournalDropdown();
-    applyFilters();
+    applyFilters(true);
   });
   els.themeToggle.addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("cns_theme", state.theme);
+    safeLsSet("cns_theme", state.theme);
     applyTheme();
   });
 
   els.resetTop.addEventListener("click", resetAll);
   els.resetAll.addEventListener("click", resetAll);
 
+  // Lightbox wiring
   els.lbClose.addEventListener("click", closeLightbox);
   els.lbBackdrop.addEventListener("click", closeLightbox);
   els.lbPrev.addEventListener("click", () => {
     if (state.lbIndex > 0) openLightbox(state.lbIndex - 1);
   });
   els.lbNext.addEventListener("click", () => {
-    if (state.lbIndex + 1 < state.filtered.length) openLightbox(state.lbIndex + 1);
+    if (state.lbIndex >= 0 && state.lbIndex + 1 < state.filtered.length) openLightbox(state.lbIndex + 1);
   });
   els.lbZoom.addEventListener("click", () => els.lbImgWrap.classList.toggle("zoomed"));
   els.lbImg.addEventListener("click", () => els.lbImgWrap.classList.toggle("zoomed"));
 
+  if (els.lbSaveBtn) {
+    els.lbSaveBtn.addEventListener("click", () => {
+      if (state.lbActiveFig) toggleSavedFigure(state.lbActiveFig.id);
+    });
+  }
+  if (els.lbCopyPrompt) {
+    els.lbCopyPrompt.addEventListener("click", () => {
+      if (state.lbActiveFig) copyText(buildFigureReplicationPrompt(state.lbActiveFig), t("lb.copyPrompt"));
+    });
+  }
+
   els.lbCopyPy.addEventListener("click", () => {
-    const fig = state.filtered[state.lbIndex];
-    if (fig) copyText(`palette = ${JSON.stringify(getEffectivePaletteHexes(fig))}`, "Python list");
+    if (state.lbActiveFig) copyText(buildPythonSnippet(state.lbActiveFig), "Python snippet");
   });
   els.lbCopyR.addEventListener("click", () => {
-    const fig = state.filtered[state.lbIndex];
-    if (fig) {
-      const pal = getEffectivePaletteHexes(fig);
-      copyText(`palette <- c(${pal.map((c) => `"${c}"`).join(", ")})`, "R vector");
-    }
+    if (state.lbActiveFig) copyText(buildRSnippet(state.lbActiveFig), "R ggplot2 snippet");
   });
   els.lbCopyCss.addEventListener("click", () => {
-    const fig = state.filtered[state.lbIndex];
-    if (fig) {
-      const pal = getEffectivePaletteHexes(fig);
+    if (state.lbActiveFig) {
+      const pal = getEffectivePaletteHexes(state.lbActiveFig);
       const css = pal.map((c, i) => `--cns-color-${i + 1}: ${c};`).join("\n");
       copyText(css, "CSS variables");
     }
   });
   els.lbCopyBib.addEventListener("click", () => {
-    const fig = state.filtered[state.lbIndex];
+    const fig = state.lbActiveFig;
     if (!fig) return;
-    const firstAuthor = (fig.authors && fig.authors[0] ? fig.authors[0].split(" ").slice(-1)[0] : "Author").replace(/[^a-zA-Z0-9]/g, "");
+    const firstAuthor = fig.authorsStr ? fig.authorsStr.split(",")[0].trim().split(" ").slice(-1)[0].replace(/[^a-zA-Z0-9]/g, "") : "Author";
     const keySuffix = (fig.pmcid || fig.doi || "item").replace(/[^a-zA-Z0-9]/g, "").slice(-10);
-    const bib = `@article{${firstAuthor}${fig.year}_${keySuffix},\n  title={${fig.title}},\n  author={${(fig.authors || []).join(" and ")}},\n  journal={${fig.journal}},\n  year={${fig.year}},\n  doi={${fig.doi}}\n}`;
+    const authorsBib = fig.authorsStr ? fig.authorsStr.split(",").map((s) => s.trim()).join(" and ") : "";
+    const bib = `@article{${firstAuthor}${fig.year}_${keySuffix},\n  title={${fig.title}},\n  author={${authorsBib}},\n  journal={${fig.journal}},\n  year={${fig.year}},\n  doi={${fig.doi}}\n}`;
     copyText(bib, "BibTeX");
   });
 
+  // Modals wiring
   els.paletteStudioBtn.addEventListener("click", openPaletteStudio);
   els.pmClose.addEventListener("click", () => (els.pm.hidden = true));
   els.pmBackdrop.addEventListener("click", () => (els.pm.hidden = true));
-  if (els.pmCopyPrompt) {
-    els.pmCopyPrompt.addEventListener("click", () => {
-      copyText(buildAgentImportPrompt(), t("pm.copyPrompt"));
-    });
+  if (els.pmCopyPrompt) els.pmCopyPrompt.addEventListener("click", () => copyText(buildAgentImportPrompt(), t("pm.copyPrompt")));
+  if (els.pmCopyCuratedUrl) els.pmCopyCuratedUrl.addEventListener("click", () => copyText(`${PUBLIC_API_BASE}/curated.json`, "curated.json URL"));
+  if (els.pmCopyIndexUrl) els.pmCopyIndexUrl.addEventListener("click", () => copyText(`${PUBLIC_API_BASE}/index.json`, "index.json URL"));
+
+  if (els.savedBoardBtn && els.bm) {
+    els.savedBoardBtn.addEventListener("click", openSavedBoard);
+    if (els.bmClose) els.bmClose.addEventListener("click", () => (els.bm.hidden = true));
+    if (els.bmBackdrop) els.bmBackdrop.addEventListener("click", () => (els.bm.hidden = true));
+    if (els.bmCopyLink) {
+      els.bmCopyLink.addEventListener("click", () => {
+        if (!savedOrder.length) return;
+        const url = `${window.location.origin}${window.location.pathname}?saved=${encodeURIComponent(savedOrder.join(","))}`;
+        copyText(url, "Saved Board URL");
+      });
+    }
+    if (els.bmCopyPack) {
+      els.bmCopyPack.addEventListener("click", () => {
+        const figs = resolveSavedFigures();
+        if (!figs.length) return;
+        const lines = [
+          state.lang === "en"
+            ? `Here are ${figs.length} CNS reference figures I curated. Please harmonize their palettes & layouts:`
+            : `以下是我在 CNS Paper Figure Gallery 收藏的 ${figs.length} 张顶刊参考大图，请综合它们的配色与排版思路为我设计科研配图：`,
+          ...figs.map((f, i) => `${i + 1}. ${f.journal} (${f.year}, ${f.figure_label}) | ${patLabel(f.sec, f.pattern)} | palette=${JSON.stringify(getEffectivePaletteHexes(f))} | ${f.highres || f.image}`),
+        ];
+        copyText(lines.join("\n"), t("bm.copyPack"));
+      });
+    }
+    if (els.bmClear) {
+      els.bmClear.addEventListener("click", () => {
+        savedSet.clear();
+        savedOrder = [];
+        persistSaved();
+        renderSavedBoard();
+        applyFilters(true);
+      });
+    }
   }
-  if (els.pmCopyCuratedUrl) {
-    els.pmCopyCuratedUrl.addEventListener("click", () => {
-      copyText(`${PUBLIC_API_BASE}/curated.json`, "curated.json URL");
-    });
-  }
-  if (els.pmCopyIndexUrl) {
-    els.pmCopyIndexUrl.addEventListener("click", () => {
-      copyText(`${PUBLIC_API_BASE}/index.json`, "index.json URL");
-    });
-  }
+
   if (els.supportBtn && els.sm) {
     els.supportBtn.addEventListener("click", () => (els.sm.hidden = false));
     if (els.smClose) els.smClose.addEventListener("click", () => (els.sm.hidden = true));
@@ -1237,9 +2107,11 @@
     if (!els.lb.hidden) {
       if (e.key === "Escape") closeLightbox();
       else if (e.key === "ArrowLeft" && state.lbIndex > 0) openLightbox(state.lbIndex - 1);
-      else if (e.key === "ArrowRight" && state.lbIndex + 1 < state.filtered.length) openLightbox(state.lbIndex + 1);
+      else if (e.key === "ArrowRight" && state.lbIndex >= 0 && state.lbIndex + 1 < state.filtered.length) openLightbox(state.lbIndex + 1);
     } else if (!els.pm.hidden && e.key === "Escape") {
       els.pm.hidden = true;
+    } else if (els.bm && !els.bm.hidden && e.key === "Escape") {
+      els.bm.hidden = true;
     } else if (els.sm && !els.sm.hidden && e.key === "Escape") {
       els.sm.hidden = true;
     } else if (
@@ -1256,7 +2128,7 @@
     (entries) => {
       if (entries.some((en) => en.isIntersecting)) renderNextBatch();
     },
-    { rootMargin: "420px" }
+    { rootMargin: "480px" }
   );
   io.observe(els.sentinel);
   els.sentinel.addEventListener("click", renderNextBatch);
@@ -1278,13 +2150,21 @@
     { passive: true }
   );
 
-  // Init
+  // Instant Boot (<50ms) from BOOT (~80KB), then progressively hydrate full index in background
   applyTheme();
   readQueryParams();
+  updateSavedBadge();
   applyTranslations();
-  updateHeroStats();
+  updateSectionHeaderStats();
   buildJournalDropdown();
   applyFilters();
   openDeepLinkedFigure();
   window.addEventListener("hashchange", openDeepLinkedFigure);
+
+  requestAnimationFrame(() => {
+    loadBundle(state.section);
+    if (state._openSavedOnBoot) {
+      openSavedBoard();
+    }
+  });
 })();

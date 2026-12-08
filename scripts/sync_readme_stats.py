@@ -15,6 +15,7 @@ from urllib.parse import quote
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 FIGURES_PATH = DATA_DIR / "figures.json"
+RESULT_FIGURES_PATH = DATA_DIR / "result_figures.json"
 JOURNALS_PATH = DATA_DIR / "journals.json"
 BASE_URL = "https://daydayup-xq.github.io/cns-paper-figure-gallery"
 
@@ -69,11 +70,11 @@ DISCIPLINE_META: dict[str, dict[str, str]] = {
     },
 }
 
-PATTERN_META: list[dict[str, str]] = [
+HERO_PATTERN_META: list[dict[str, str]] = [
     {
         "id": "graphical-abstract",
         "icon": "🎯",
-        "desc_zh": "单图视觉摘要（GA），用一眼看懂的概览凝练研究核心发现（含大量 Cell 系 `fx1` 官方摘要图）",
+        "desc_zh": "单图视觉摘要（GA），用一眼看懂的概览凝练研究核心发现（含 Cell 系 `fx1` 摘要图）",
         "desc_en": "Single-panel visual overview summarizing key findings (including Cell Press `fx1` graphics)",
     },
     {
@@ -90,15 +91,54 @@ PATTERN_META: list[dict[str, str]] = [
     },
     {
         "id": "multipanel",
-        "icon": "🧩",
-        "desc_zh": "典型顶刊 `a/b/c/d` 组合主图，兼顾概念示意与关键实验曲线/表征",
-        "desc_en": "Classic multi-panel (`a/b/c/d`) composite Figure 1 blending schematics and key plots",
+        "icon": "📊",
+        "desc_zh": "典型顶刊 `Fig. 1` 发现总览：概念引出与核心实验曲线/表征并排组合",
+        "desc_en": "Classic composite Figure 1 discovery overview blending conceptual hooks & key data plots",
     },
     {
         "id": "characterization",
         "icon": "🗺️",
-        "desc_zh": "冷冻电镜分子结构、空间转录组图谱、材料微观表征及地图分布",
+        "desc_zh": "冷冻电镜分子结构、空间转录组全景图谱、材料表征及地理分布",
         "desc_en": "Cryo-EM structures, spatial transcriptomics atlases, microscopy & global maps",
+    },
+]
+
+RESULT_PATTERN_META: list[dict[str, str]] = [
+    {
+        "id": "quantitative-benchmark",
+        "icon": "📈",
+        "name_zh": "定量统计与性能评测",
+        "name_en": "Quantitative & Benchmark",
+    },
+    {
+        "id": "omics-matrix",
+        "icon": "🧬",
+        "name_zh": "高维组学与矩阵网络",
+        "name_en": "Omics, Matrix & Network",
+    },
+    {
+        "id": "imaging-characterization",
+        "icon": "🔬",
+        "name_zh": "显微成像与材料表征",
+        "name_en": "Imaging & Characterization",
+    },
+    {
+        "id": "structural-molecular",
+        "icon": "🧊",
+        "name_zh": "三维结构与分子构象",
+        "name_en": "3D Structure & Conformation",
+    },
+    {
+        "id": "spatial-system",
+        "icon": "🗺️",
+        "name_zh": "空间图谱与时空演化",
+        "name_en": "Spatial & Spatiotemporal",
+    },
+    {
+        "id": "mechanism-validation",
+        "icon": "⚙️",
+        "name_zh": "机制验证与理论模型",
+        "name_en": "Mechanism & Theory Validation",
     },
 ]
 
@@ -111,7 +151,9 @@ def parse_updated_date(meta: dict[str, Any]) -> str:
 
 
 def compute_stats(
-    figures_payload: dict[str, Any], journals_cfg: dict[str, Any]
+    figures_payload: dict[str, Any],
+    result_payload: dict[str, Any],
+    journals_cfg: dict[str, Any],
 ) -> dict[str, Any]:
     figures = figures_payload.get("figures", [])
     total = len(figures)
@@ -119,6 +161,9 @@ def compute_stats(
         raise ValueError("data/figures.json contains 0 figures")
 
     updated_date = parse_updated_date(figures_payload.get("meta") or {})
+    res_updated = parse_updated_date(result_payload.get("meta") or {})
+    if res_updated > updated_date:
+        updated_date = res_updated
     years = sorted({int(fig["year"]) for fig in figures})
 
     tier_counts: Counter[str] = Counter()
@@ -177,9 +222,7 @@ def compute_stats(
             fam = sample["family"]
             title = sample["journal"]
             short = title
-        family_journals[fam].append(
-            {"slug": slug, "title": title, "short": short, "count": count}
-        )
+        family_journals[fam].append({"slug": slug, "title": title, "short": short, "count": count})
 
     for fam in family_journals:
         family_journals[fam].sort(key=lambda item: (-item["count"], item["title"]))
@@ -196,7 +239,6 @@ def compute_stats(
         oa_items.sort(key=lambda item: (-item[0], item[1]))
         oa_shorts[fam_id] = [f"*{short}*" for _, _, short in oa_items]
 
-    # Build discipline metadata lookup with fallback to data/journals.json
     cfg_disc_map = {d["id"]: d for d in journals_cfg.get("disciplines", [])}
     disc_rows: list[dict[str, Any]] = []
     for disc_id, count in sorted(disc_counts.items(), key=lambda kv: (-kv[1], kv[0])):
@@ -219,26 +261,37 @@ def compute_stats(
             }
         )
 
-    cfg_pat_map = {p["id"]: p for p in journals_cfg.get("patterns", [])}
-    known_pat_ids = [p["id"] for p in PATTERN_META]
-    pat_rows: list[dict[str, Any]] = []
-    for pat in PATTERN_META:
-        pat_rows.append({"count": pat_counts[pat["id"]], **pat})
-    for pat_id in sorted(pat_counts):
-        if pat_id not in known_pat_ids:
-            cfg = cfg_pat_map.get(pat_id, {})
-            pat_rows.append(
-                {
-                    "id": pat_id,
-                    "icon": "📌",
-                    "count": pat_counts[pat_id],
-                    "desc_zh": cfg.get("name_zh", pat_id),
-                    "desc_en": cfg.get("name", pat_id),
-                }
-            )
+    pat_rows: list[dict[str, Any]] = [{"count": pat_counts[p["id"]], **p} for p in HERO_PATTERN_META]
+
+    # Compute Result Figures stats
+    res_figs = result_payload.get("figures", [])
+    res_total = len(res_figs)
+    res_family_totals: Counter[str] = Counter()
+    res_pat_family_counts: dict[str, Counter[str]] = defaultdict(Counter)
+    res_pat_totals: Counter[str] = Counter()
+    for rf in res_figs:
+        fam = str(rf["family"])
+        rpat = str(rf["pattern"])
+        res_family_totals[fam] += 1
+        res_pat_totals[rpat] += 1
+        res_pat_family_counts[rpat][fam] += 1
+
+    res_pat_rows: list[dict[str, Any]] = []
+    for rp in RESULT_PATTERN_META:
+        pid = rp["id"]
+        res_pat_rows.append(
+            {
+                **rp,
+                "cell": res_pat_family_counts[pid]["cell"],
+                "nature": res_pat_family_counts[pid]["nature"],
+                "science": res_pat_family_counts[pid]["science"],
+                "total": res_pat_totals[pid],
+            }
+        )
 
     return {
         "total": total,
+        "res_total": res_total,
         "updated_date": updated_date,
         "years": years,
         "tier_counts": tier_counts,
@@ -254,6 +307,8 @@ def compute_stats(
         "family_journals": family_journals,
         "disc_rows": disc_rows,
         "pat_rows": pat_rows,
+        "res_family_totals": res_family_totals,
+        "res_pat_rows": res_pat_rows,
     }
 
 
@@ -261,10 +316,12 @@ def render_badges(stats: dict[str, Any], lang: str) -> str:
     years = stats["years"]
     year_range = f"{years[0]}--{years[-1]}" if len(years) > 1 else str(years[0])
     tier = stats["tier_counts"]
-    total_badge = quote(f"{stats['total']:,}", safe="")
+    hero_badge = quote(f"{stats['total']:,}", safe="")
+    res_badge = quote(f"{stats['res_total']:,}", safe="")
     curated_anchor = "#-agent-静态接口beta" if lang == "zh" else "#-static-agent-api-beta"
     lines = [
-        f"![Figures](https://img.shields.io/badge/figures-{total_badge}-orange)",
+        f"![Hero Figures](https://img.shields.io/badge/hero%20figures-{hero_badge}-orange)",
+        f"[![Result Figures](https://img.shields.io/badge/result%20plates-{res_badge}-blue)]({BASE_URL}/?section=results)",
         (
             "![Flagship·Subjournal·OA](https://img.shields.io/badge/"
             f"Flagship%C2%B7Sub%C2%B7OA-{tier['flagship']}%C2%B7{tier['subjournal']}%C2%B7{tier['oa-series']}-gold)"
@@ -286,28 +343,32 @@ def render_scale(stats: dict[str, Any], lang: str) -> str:
     years = stats["years"]
     year_span = f"{years[0]}–{years[-1]}" if len(years) > 1 else str(years[0])
     total = stats["total"]
+    res_total = stats["res_total"]
     covered = stats["covered_journals"]
     configured = stats["configured_journals"]
     updated = stats["updated_date"]
 
     lines: list[str] = []
     if lang == "zh":
-        if covered == configured:
-            cov_text = f"覆盖配置中的全部 **{covered} 本** CNS 正刊与子刊"
-        else:
-            cov_text = f"覆盖 **{covered} / {configured} 本** 已配置 CNS 正刊与子刊"
+        cov_text = (
+            f"覆盖配置中的全部 **{covered} 本** CNS 正刊与子刊"
+            if covered == configured
+            else f"覆盖 **{covered} / {configured} 本** 已配置 CNS 正刊与子刊"
+        )
         lines.append(
-            f"当前全库共收录 **{total:,} 张** {year_span} 年 CNS 主图（*Nature* 正刊全量 + 其余期刊 Open Access），"
-            f"{cov_text}（数据更新于 `{updated}`）："
+            f"当前全库共收录 **{total:,} 张论文主图（Fig. 1 / GA）** 与 **{res_total:,} 张三大正刊实验结果大图（Fig. 2–4）**，"
+            f"涵盖 {year_span} 年（*Nature* 正刊全量 + 其余期刊 Open Access），{cov_text}（数据更新于 `{updated}`）："
         )
     else:
-        if covered == configured:
-            cov_text = f"covering all **{covered} / {configured}** curated CNS flagship and sub-journals"
-        else:
-            cov_text = f"covering **{covered} / {configured}** curated CNS flagship and sub-journals"
+        cov_text = (
+            f"covering all **{covered} / {configured}** curated CNS flagship and sub-journals"
+            if covered == configured
+            else f"covering **{covered} / {configured}** curated CNS flagship and sub-journals"
+        )
         lines.append(
-            f"Currently indexing **{total:,}** figures from **{year_span}** (full *Nature* flagship coverage + "
-            f"Open Access across *Cell*, *Science*, and sub-journals), {cov_text} (last updated `{updated}`):"
+            f"Currently indexing **{total:,} Hero figures (Fig. 1 / GA)** and **{res_total:,} Flagship Experimental Result plates (Fig. 2–4)** "
+            f"from **{year_span}** (full *Nature* flagship coverage + Open Access across *Cell*, *Science*, and sub-journals), "
+            f"{cov_text} (last updated `{updated}`):"
         )
 
     lines.append("")
@@ -345,6 +406,38 @@ def render_scale(stats: dict[str, Any], lang: str) -> str:
     lines.append(
         f"| **{tot_label}** | {tot_yr_cells} | **{total:,}** | "
         f"**{tier['flagship']:,}** | **{tier['subjournal']:,}** | **{tier['oa-series']:,}** |"
+    )
+
+    lines.append("")
+    if lang == "zh":
+        lines.extend(
+            [
+                "### 实验结果图（Fig. 2–4 正刊整版大图）",
+                "",
+                "| 结果图视觉范式 | 🟢 Cell | 🔴 Nature | 🔵 Science | 合计 | 直达浏览 |",
+                "|---|---:|---:|---:|---:|---|",
+            ]
+        )
+    else:
+        lines.extend(
+            [
+                "### Experimental Result Figures (Fig. 2–4 Flagship Plates)",
+                "",
+                "| Result Visual Paradigm | 🟢 Cell | 🔴 Nature | 🔵 Science | Total | Browse |",
+                "|---|---:|---:|---:|---:|---|",
+            ]
+        )
+
+    res_browse = "浏览 ↗" if lang == "zh" else "Browse ↗"
+    for row in stats["res_pat_rows"]:
+        rname = row["name_zh"] if lang == "zh" else row["name_en"]
+        rurl = f"{BASE_URL}/?section=results&pattern={row['id']}"
+        lines.append(
+            f"| {row['icon']} **{rname}** (`{row['id']}`) | {row['cell']:,} | {row['nature']:,} | {row['science']:,} | **{row['total']:,}** | [{res_browse}]({rurl}) |"
+        )
+    rf = stats["res_family_totals"]
+    lines.append(
+        f"| **{tot_label}** | **{rf['cell']:,}** | **{rf['nature']:,}** | **{rf['science']:,}** | **{res_total:,}** | [{res_browse}]({BASE_URL}/?section=results) |"
     )
 
     lines.append("")
@@ -447,8 +540,13 @@ def replace_marker_block(text: str, key: str, body: str) -> str:
 
 def sync_readmes(check: bool = False) -> list[str]:
     figures_payload = json.loads(FIGURES_PATH.read_text(encoding="utf-8"))
+    result_payload = (
+        json.loads(RESULT_FIGURES_PATH.read_text(encoding="utf-8"))
+        if RESULT_FIGURES_PATH.exists()
+        else {"meta": {}, "figures": []}
+    )
     journals_cfg = json.loads(JOURNALS_PATH.read_text(encoding="utf-8"))
-    stats = compute_stats(figures_payload, journals_cfg)
+    stats = compute_stats(figures_payload, result_payload, journals_cfg)
 
     targets = [
         ("README.md", "zh"),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate dataset integrity, taxonomy coverage, and static site assets."""
+"""Validate dataset integrity, taxonomy coverage, frontend bundles, Agent API, and README sync."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ DATA_DIR = ROOT_DIR / "data"
 ASSETS_DIR = ROOT_DIR / "assets"
 API_V1_DIR = ROOT_DIR / "api" / "v1"
 
-REQUIRED_FIELDS = (
+REQUIRED_HERO_FIELDS = (
     "id",
     "title",
     "authors",
@@ -43,6 +43,8 @@ REQUIRED_FIELDS = (
     "h",
 )
 
+REQUIRED_RESULT_FIELDS = REQUIRED_HERO_FIELDS + ("paper_id", "section", "fig_num")
+
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -58,9 +60,12 @@ def main() -> int:
         ASSETS_DIR / "style.css",
         ASSETS_DIR / "i18n.js",
         ASSETS_DIR / "app.js",
-        ASSETS_DIR / "figures.js",
+        ASSETS_DIR / "boot.js",
+        ASSETS_DIR / "hero-index.js",
+        ASSETS_DIR / "results-index.js",
         DATA_DIR / "journals.json",
         DATA_DIR / "figures.json",
+        DATA_DIR / "result_figures.json",
     ]
     for path in required_files:
         if not path.exists() or (path.name != ".nojekyll" and path.stat().st_size == 0):
@@ -74,14 +79,19 @@ def main() -> int:
     journals_cfg = json.loads((DATA_DIR / "journals.json").read_text(encoding="utf-8"))
     payload = json.loads((DATA_DIR / "figures.json").read_text(encoding="utf-8"))
     figures = payload.get("figures", [])
+    res_payload = json.loads((DATA_DIR / "result_figures.json").read_text(encoding="utf-8"))
+    result_figures = res_payload.get("figures", [])
 
     valid_families = {x["id"] for x in journals_cfg["families"]}
     valid_tiers = {x["id"] for x in journals_cfg["tiers"]}
     valid_disciplines = {x["id"] for x in journals_cfg["disciplines"]}
     valid_patterns = {x["id"] for x in journals_cfg["patterns"]}
+    valid_result_patterns = {x["id"] for x in journals_cfg["result_patterns"]}
 
     if len(figures) < 3000:
-        errors.append(f"Expected >= 3000 figures in gallery, got {len(figures)}")
+        errors.append(f"Expected >= 3000 hero figures in gallery, got {len(figures)}")
+    if len(result_figures) < 1000:
+        errors.append(f"Expected >= 1000 result figures in gallery, got {len(result_figures)}")
 
     seen_ids: set[str] = set()
     curated_ids: list[str] = []
@@ -90,11 +100,12 @@ def main() -> int:
     year_counts: Counter[int] = Counter()
     disc_counts: Counter[str] = Counter()
     pat_counts: Counter[str] = Counter()
+    cur_yr = datetime.now(timezone.utc).year
 
     for idx, fig in enumerate(figures):
-        for field in REQUIRED_FIELDS:
+        for field in REQUIRED_HERO_FIELDS:
             if field not in fig or fig[field] in (None, ""):
-                errors.append(f"Item #{idx} ({fig.get('id')}) missing field '{field}'")
+                errors.append(f"Hero #{idx} ({fig.get('id')}) missing field '{field}'")
 
         fid = fig.get("id", "")
         if fid in seen_ids:
@@ -109,7 +120,6 @@ def main() -> int:
             errors.append(f"{fid}: invalid discipline {fig.get('discipline')}")
         if fig.get("pattern") not in valid_patterns:
             errors.append(f"{fid}: invalid pattern {fig.get('pattern')}")
-        cur_yr = datetime.now(timezone.utc).year
         if not isinstance(fig.get("year"), int) or not (2024 <= fig["year"] <= cur_yr):
             errors.append(f"{fid}: year out of 2024-{cur_yr} range: {fig.get('year')}")
         if not str(fig.get("image", "")).startswith("https://"):
@@ -150,24 +160,69 @@ def main() -> int:
         disc_counts[fig.get("discipline", "")] += 1
         pat_counts[fig.get("pattern", "")] += 1
 
-    # Check coverage across dimensions
+    # Validate result figures
+    res_family_counts: Counter[str] = Counter()
+    res_pat_counts: Counter[str] = Counter()
+    for idx, fig in enumerate(result_figures):
+        for field in REQUIRED_RESULT_FIELDS:
+            if field not in fig or fig[field] in (None, ""):
+                errors.append(f"Result #{idx} ({fig.get('id')}) missing field '{field}'")
+
+        fid = fig.get("id", "")
+        if fid in seen_ids:
+            errors.append(f"Duplicate id across Hero/Result datasets: {fid}")
+        seen_ids.add(fid)
+
+        if fig.get("family") not in valid_families:
+            errors.append(f"{fid}: invalid family {fig.get('family')}")
+        if fig.get("tier") not in valid_tiers:
+            errors.append(f"{fid}: invalid tier {fig.get('tier')}")
+        if fig.get("discipline") not in valid_disciplines:
+            errors.append(f"{fid}: invalid discipline {fig.get('discipline')}")
+        if fig.get("pattern") not in valid_result_patterns:
+            errors.append(f"{fid}: invalid result pattern {fig.get('pattern')}")
+        if not isinstance(fig.get("fig_num"), int) or not (2 <= fig["fig_num"] <= 8):
+            errors.append(f"{fid}: invalid fig_num {fig.get('fig_num')!r}")
+        if not isinstance(fig.get("year"), int) or not (2024 <= fig["year"] <= cur_yr):
+            errors.append(f"{fid}: year out of 2024-{cur_yr} range: {fig.get('year')}")
+        if not str(fig.get("image", "")).startswith("https://"):
+            errors.append(f"{fid}: invalid image URL {fig.get('image')}")
+        if not isinstance(fig.get("w"), int) or fig["w"] <= 0 or not isinstance(fig.get("h"), int) or fig["h"] <= 0:
+            errors.append(f"{fid}: invalid dimensions {fig.get('w')}x{fig.get('h')}")
+
+        pal = fig.get("palette", [])
+        if not isinstance(pal, list) or len(pal) < 5 or not all(isinstance(c, str) and HEX_RE.match(c) for c in pal):
+            errors.append(f"{fid}: invalid palette {pal}")
+
+        res_family_counts[fig.get("family", "")] += 1
+        res_pat_counts[fig.get("pattern", "")] += 1
+
+    # Check coverage across Hero & Result dimensions
     for fam in valid_families:
         if family_counts[fam] == 0:
-            errors.append(f"Zero figures found for family '{fam}'")
+            errors.append(f"Zero Hero figures found for family '{fam}'")
+        if res_family_counts[fam] == 0:
+            errors.append(f"Zero Result figures found for family '{fam}'")
     for tier in valid_tiers:
         if tier_counts[tier] == 0:
-            errors.append(f"Zero figures found for tier '{tier}'")
+            errors.append(f"Zero Hero figures found for tier '{tier}'")
     for yr in (2024, 2025, 2026):
         if year_counts[yr] == 0:
-            errors.append(f"Zero figures found for year {yr}")
+            errors.append(f"Zero Hero figures found for year {yr}")
     for disc in valid_disciplines:
         if disc_counts[disc] == 0:
-            errors.append(f"Zero figures found for discipline '{disc}'")
+            errors.append(f"Zero Hero figures found for discipline '{disc}'")
 
-    # Verify assets/figures.js matches figures.json count
-    js_text = (ASSETS_DIR / "figures.js").read_text(encoding="utf-8")
-    if "window.FIGURES =" not in js_text or "window.GALLERY_META =" not in js_text:
-        errors.append("assets/figures.js missing window.FIGURES or window.GALLERY_META")
+    # Verify packed frontend JS bundles
+    boot_text = (ASSETS_DIR / "boot.js").read_text(encoding="utf-8")
+    hero_js_text = (ASSETS_DIR / "hero-index.js").read_text(encoding="utf-8")
+    res_js_text = (ASSETS_DIR / "results-index.js").read_text(encoding="utf-8")
+    if "window.CNS_BOOT =" not in boot_text:
+        errors.append("assets/boot.js missing window.CNS_BOOT =")
+    if "window.CNS_HERO_ROWS =" not in hero_js_text:
+        errors.append("assets/hero-index.js missing window.CNS_HERO_ROWS =")
+    if "window.CNS_RESULT_ROWS =" not in res_js_text:
+        errors.append("assets/results-index.js missing window.CNS_RESULT_ROWS =")
 
     # Verify static Agent API v1 artifacts match verified palette_curated entries
     idx_path = API_V1_DIR / "index.json"
@@ -231,7 +286,7 @@ def main() -> int:
                 if item_payload != cur_by_id.get(cid):
                     errors.append(f"api/v1/items/{cid}.json differs from api/v1/curated.json entry")
 
-    # Verify README.md and README.en.md stats blocks match data/figures.json
+    # Verify README.md and README.en.md stats blocks match current datasets
     try:
         stale_readmes = sync_readme_stats.sync_readmes(check=True)
         if stale_readmes:
@@ -243,13 +298,16 @@ def main() -> int:
         errors.append(f"README stats sync check failed: {exc}")
 
     print("=== Gallery Validation Summary ===")
-    print(f"Total figures : {len(figures)}")
-    print(f"Curated API   : {len(curated_ids)} verified items")
-    print(f"Families      : {dict(family_counts)}")
-    print(f"Tiers         : {dict(tier_counts)}")
-    print(f"Years         : {dict(year_counts)}")
-    print(f"Disciplines   : {dict(disc_counts)}")
-    print(f"Patterns      : {dict(pat_counts)}")
+    print(f"Hero figures   : {len(figures)}")
+    print(f"Result figures : {len(result_figures)}")
+    print(f"Curated API    : {len(curated_ids)} verified items")
+    print(f"Hero Families  : {dict(family_counts)}")
+    print(f"Result Families: {dict(res_family_counts)}")
+    print(f"Hero Tiers     : {dict(tier_counts)}")
+    print(f"Hero Years     : {dict(year_counts)}")
+    print(f"Hero Discipl.  : {dict(disc_counts)}")
+    print(f"Hero Patterns  : {dict(pat_counts)}")
+    print(f"Result Patterns: {dict(res_pat_counts)}")
 
     if errors:
         print(f"\nFAILED with {len(errors)} error(s):")

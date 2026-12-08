@@ -17,7 +17,8 @@ Individuals and organizations are welcome to support ongoing figure curation, au
 
 [![Website](https://img.shields.io/website?down_color=lightgrey&label=Gallery&up_color=blue&up_message=online&url=https://daydayup-xq.github.io/cns-paper-figure-gallery/)](https://daydayup-xq.github.io/cns-paper-figure-gallery/)
 <!-- AUTO:BADGES:START -->
-![Figures](https://img.shields.io/badge/figures-8%2C270-orange)
+![Hero Figures](https://img.shields.io/badge/hero%20figures-8%2C270-orange)
+[![Result Figures](https://img.shields.io/badge/result%20plates-2%2C378-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
 ![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-4661%C2%B72957%C2%B7652-gold)
 [![Curated Palettes](https://img.shields.io/badge/curated%20palettes-10-teal)](#-static-agent-api-beta)
 ![Journals](https://img.shields.io/badge/journals-Cell%C2%B7Nature%C2%B7Science%20(68)-purple)
@@ -77,13 +78,13 @@ Thanks to our sponsor partner supporting scientific writing and figure creation 
 
 ---
 
-**CNS Paper Figure Gallery** continuously curates main figures (`Figure 1` and `Graphical Abstract`) from recent articles published in the three flagships — **Cell, Nature, and Science** — plus **65 specialty & OA sub-journals** (live counts and per-journal breakdown are shown in the badges above and [📊 Dataset Scale](#-dataset-scale)). It is designed as a visual layout and color-palette reference for researchers, not a paper ranking. Every card links to the original DOI / PMC article and includes publisher family, journal tier, discipline, visual pattern, and an extracted 5-color palette.
+**CNS Paper Figure Gallery** continuously curates main **Hero Figures (`Figure 1` / `Graphical Abstract`)** and **Flagship Experimental Result Plates (`Fig. 2–4`)** from recent articles in **Cell, Nature, and Science** plus **65 specialty & OA sub-journals** (live counts and breakdowns are shown in the badges above and [📊 Dataset Scale](#-dataset-scale)). Every card links to the original DOI / PMC article with publisher family, journal tier, discipline, full-plate visual paradigm, and extracted 5-color palettes.
 
-- **Compact Top-Bar Filter Console**: Designed for fast top-to-bottom browsing with clickable `All · Cell · Nature · Science · ★ Flagships` stat pills in the header, `/` quick-search focus + one-click topic chips (`CRISPR`, `Single-cell`, `Perovskite`, `Diffusion`, `Cryo-EM`, `Quantum`), a 68-journal selector, active filter breadcrumb tags, and a collapsible filter drawer bar to maximize gallery viewport space.
-- **Full-Width Multi-View Gallery**: Switch seamlessly between **`Masonry`**, **`Grid`**, and high-density **`Compact Wall`** views, sorted **flagships first + newest date** by default, or by citations or title.
-- **Clean Editorial Cards & Instant Palette Bar**: Each card features a publisher-accented header bar (`Cell` emerald / `Nature` crimson / `Science` blue) and `Fig. 1 / GA` tag completely above the figure canvas so plots are never occluded, plus a 5-segment palette bar with 1-click HEX and `Py` export.
-- **Lightbox Inspector**: Inspect high-resolution figures with `🔍 1:1` zoom toggle, `←` / `→` keyboard navigation, `Esc` to close, full dimensions & caption, **Python / R / CSS** palette export, **Copy BibTeX**, and direct **DOI / PMC** links.
-- **Bilingual (中 / EN), Themes & Shareable URLs**: Instant Chinese/English toggle, Light/Dark modes, and live URL query sync (e.g., `?family=cell&tier=flagship&y=2026`).
+- **Dual Sections + Sub-50ms Instant Boot**: Switch seamlessly between **`📐 Hero Figures (Fig. 1 / GA)`** and **`📊 Result Figures (Fig. 2–6)`**; powered by an ultra-light startup bundle (`boot.js`) and lazy-loaded compact tuple indices (`hero-index.js` / `results-index.js`) with O(N) zero-sort filtering and CSS `content-visibility: auto`.
+- **Compact Filter Console & Color-First Discovery**: Clickable `All · Cell · Nature · Science · ★ Flagships` stat pills, 6 one-click **Color Family swatches**, quick topic chips, 68-journal selector, **🎲 Inspire Me** shuffle mode, and active breadcrumb tags.
+- **Same-Paper Multi-Figure Lightbox & AI Plot Export**: Inspect high-res figures with `🔍 1:1` zoom, switch across `[Fig. 1] [Fig. 2] [Fig. 3] [Fig. 4]` of the same paper inside the Lightbox, and copy ready-to-run **Python (`matplotlib/seaborn`) / R (`ggplot2`) / CSS**, **`🤖 AI Plot Prompt`**, or **BibTeX** in one click.
+- **Saved Reference Board (`★ Saved Board`)**: Bookmark plates into `localStorage`, generate shareable `?saved=...` board links for colleagues, or export a multi-figure AI reference brief.
+- **Bilingual (中 / EN), Themes & Shareable URLs**: Instant Chinese/English toggle, Light/Dark modes, and live URL query sync (e.g., `?section=results&family=nature&pattern=omics-matrix`).
 - **Official Publisher & PMC CDNs**: Full coverage of *Nature* flagship research articles alongside Open Access coverage across *Cell*, *Science*, and sub-journals; all figures link directly to Elsevier, Springer Nature, and AWS Open Data `pmc-oa-opendata` CDNs with complete DOI, PMCID, and source attribution.
 
 ---
@@ -91,7 +92,7 @@ Thanks to our sponsor partner supporting scientific writing and figure creation 
 ## 📊 Dataset Scale
 
 <!-- AUTO:SCALE:START -->
-Currently indexing **8,270** figures from **2024–2026** (full *Nature* flagship coverage + Open Access across *Cell*, *Science*, and sub-journals), covering all **68 / 68** curated CNS flagship and sub-journals (last updated `2026-12-02`):
+Currently indexing **8,270 Hero figures (Fig. 1 / GA)** and **2,378 Flagship Experimental Result plates (Fig. 2–4)** from **2024–2026** (full *Nature* flagship coverage + Open Access across *Cell*, *Science*, and sub-journals), covering all **68 / 68** curated CNS flagship and sub-journals (last updated `2026-12-08`):
 
 | Publisher Family | 2024 | 2025 | 2026 | Total Figures | ★ Flagships | Major Sub-journals | Broad OA Sub-journals |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -99,6 +100,18 @@ Currently indexing **8,270** figures from **2024–2026** (full *Nature* flagshi
 | 🔴 **Nature Portfolio** | 1,185 | 1,726 | 2,502 | **5,413** | 3,622 | 1,761 (36 titles) | 30 (*Nat Commun*) |
 | 🔵 **Science Family** | 277 | 293 | 247 | **817** | 151 | 74 (4 titles) | 592 (*Sci Adv*) |
 | **Total** | **1,851** | **2,560** | **3,859** | **8,270** | **4,661** | **2,957** | **652** |
+
+### Experimental Result Figures (Fig. 2–4 Flagship Plates)
+
+| Result Visual Paradigm | 🟢 Cell | 🔴 Nature | 🔵 Science | Total | Browse |
+|---|---:|---:|---:|---:|---|
+| 📈 **Quantitative & Benchmark** (`quantitative-benchmark`) | 210 | 395 | 122 | **727** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
+| 🧬 **Omics, Matrix & Network** (`omics-matrix`) | 203 | 168 | 85 | **456** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
+| 🔬 **Imaging & Characterization** (`imaging-characterization`) | 176 | 305 | 108 | **589** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
+| 🧊 **3D Structure & Conformation** (`structural-molecular`) | 26 | 72 | 61 | **159** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
+| 🗺️ **Spatial & Spatiotemporal** (`spatial-system`) | 50 | 150 | 16 | **216** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
+| ⚙️ **Mechanism & Theory Validation** (`mechanism-validation`) | 85 | 110 | 36 | **231** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
+| **Total** | **750** | **1,200** | **428** | **2,378** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
 
 ### Breakdown by Discipline
 
@@ -131,10 +144,10 @@ Pattern tags classify figures by visual communication structure rather than rese
 | Pattern Tag | Count | Description & Best Use Case | Filter Link |
 |---|---:|---|---|
 | 🎯 `graphical-abstract` | **481** | Single-panel visual overview summarizing key findings (including Cell Press `fx1` graphics) | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=graphical-abstract) |
-| 🔬 `mechanism` | **1,133** | Molecular pathways, catalytic cycles, cellular or neural signaling schematics | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
-| 📐 `pipeline` | **686** | Experimental workflows, computational architectures, model training pipelines | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
-| 🧩 `multipanel` | **5,073** | Classic multi-panel (`a/b/c/d`) composite Figure 1 blending schematics and key plots | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
-| 🗺️ `characterization` | **897** | Cryo-EM structures, spatial transcriptomics atlases, microscopy & global maps | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
+| 🔬 `mechanism` | **1,607** | Molecular pathways, catalytic cycles, cellular or neural signaling schematics | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
+| 📐 `pipeline` | **989** | Experimental workflows, computational architectures, model training pipelines | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
+| 📊 `multipanel` | **4,196** | Classic composite Figure 1 discovery overview blending conceptual hooks & key data plots | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
+| 🗺️ `characterization` | **997** | Cryo-EM structures, spatial transcriptomics atlases, microscopy & global maps | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
 <!-- AUTO:PATTERNS:END -->
 
 ---
@@ -227,18 +240,20 @@ cd cns-paper-figure-gallery
 # Option 1: Serve locally (or double-click index.html directly)
 python -m http.server 8080
 
-# Option 2: Incrementally harvest recent 3-year CNS figures (full Nature flagship + OA sub-journals, up to 500 new figures/run, flagship & major sub-journals first; requires requests & pillow)
+# Option 2: Incrementally harvest Hero & Result figures (requires requests & pillow)
 python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 32
+python -X utf8 scripts/crawl_result_figures.py --merge --max-new 300 --workers 24
+python -X utf8 scripts/build_frontend_bundles.py
 python -X utf8 scripts/sync_readme_stats.py
 python -X utf8 scripts/validate_gallery.py
 ```
 
-- **Monthly Automated Updates**: Built-in GitHub Actions ([`update-figures.yml`](.github/workflows/update-figures.yml) & [`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) automatically harvest up to 500 new CNS figures on the 1st of each month (03:00 UTC) with flagships and major sub-journals prioritized, synchronize `README.md` / `README.en.md` statistics, and redeploy GitHub Pages.
+- **Monthly Automated Updates**: Built-in GitHub Actions ([`update-figures.yml`](.github/workflows/update-figures.yml) & [`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) automatically harvest up to 500 new Hero figures and up to 300 flagship Result figures on the 1st of each month (03:00 UTC), rebuild the lightweight frontend bundles, synchronize `README.md` / `README.en.md` statistics, and redeploy GitHub Pages.
 
 ## 🗃️ Repository Structure
 
 ```text
-├── index.html                  # Main gallery (top filter bar, multi-view gallery, Lightbox, Palette Studio, Support modal)
+├── index.html                  # Main gallery (Dual Section tabs, Color Discovery, Lightbox, Saved Board)
 ├── support.html                # Bilingual standalone support & sponsor partner page
 ├── README.md / README.en.md    # Chinese & English documentation (stats blocks auto-synced)
 ├── api/v1/
@@ -246,20 +261,25 @@ python -X utf8 scripts/validate_gallery.py
 │   ├── curated.json            # Full curated Agent dataset bundle
 │   └── items/{id}.json         # Per-figure Agent JSON (metadata, role palette, layout notes)
 ├── assets/
-│   ├── style.css / app.js      # Stylesheet & interactive client logic
+│   ├── style.css / app.js      # Stylesheet & event-delegated fast client engine (content-visibility)
 │   ├── i18n.js                 # Bilingual (ZH / EN) localization dictionary
-│   ├── figures.js              # Pre-bundled dataset for zero-backend loading
+│   ├── boot.js                 # Instant startup bundle (counts, first viewport rows, curated entries)
+│   ├── hero-index.js           # Async packed tuple bundle for all Hero figures
+│   ├── results-index.js        # Lazy-loaded packed tuple bundle for Experimental Result plates
 │   ├── logo.png / favicon.png  # Extracted C-N-S monogram emblem & browser icon
 │   └── wechat-pay.jpg          # Author's WeChat Pay QR code
 ├── data/
-│   ├── journals.json           # 68 curated CNS journal definitions & discipline mappings
-│   └── figures.json            # Authoritative full figure metadata index (monthly updated, with optional palette_curated)
+│   ├── journals.json           # 68 curated CNS journals, visual paradigms & color families
+│   ├── figures.json            # Authoritative Hero figure metadata index (with optional palette_curated)
+│   └── result_figures.json     # Authoritative Experimental Result plates index (Fig. 2–4)
 ├── docs/                       # Hero poster & sponsor partner banners
 ├── scripts/
-│   ├── crawl_cns_figures.py    # OpenAlex + NCBI E-Utilities + official CDN harvesting pipeline
-│   ├── build_agent_api.py      # Deterministic generator for /api/v1/ and assets/figures.js
-│   ├── sync_readme_stats.py    # Deterministic README badge & table synchronizer from data/figures.json
-│   └── validate_gallery.py     # Integrity, Agent API, README sync, dimension & asset validator
+│   ├── crawl_cns_figures.py    # OpenAlex + NCBI E-Utilities + official CDN Hero harvesting pipeline
+│   ├── crawl_result_figures.py # Flagship Fig. 2–4 result plates + PMC S3 JATS caption pipeline
+│   ├── build_agent_api.py      # Deterministic generator for /api/v1/
+│   ├── build_frontend_bundles.py # Generates boot.js, hero-index.js, results-index.js & 6-bit color masks
+│   ├── sync_readme_stats.py    # Deterministic README badge & table synchronizer from data/*.json
+│   └── validate_gallery.py     # Dual-dataset, bundle, Agent API & README sync validator
 └── .github/workflows/          # Pages deployment & monthly auto-update workflows
 ```
 

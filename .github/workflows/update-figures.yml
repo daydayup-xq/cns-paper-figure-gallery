@@ -47,8 +47,12 @@ jobs:
             ARGS="$ARGS --journals ${INPUT_JOURNALS}"
           fi
           python -X utf8 scripts/crawl_cns_figures.py $ARGS
+      - name: Crawl flagship experimental result figures (Fig. 2-4)
+        run: python -X utf8 scripts/crawl_result_figures.py --merge --max-new 300 --workers 24
       - name: Build static Agent API
         run: python -X utf8 scripts/build_agent_api.py --no-sync-js
+      - name: Build frontend bundles
+        run: python -X utf8 scripts/build_frontend_bundles.py
       - name: Sync README statistics
         run: python -X utf8 scripts/sync_readme_stats.py
       - name: Validate dataset
@@ -57,7 +61,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/figures.json assets/figures.js api/ README.md README.en.md
+          git add data/figures.json data/result_figures.json assets/boot.js assets/hero-index.js assets/results-index.js api/ README.md README.en.md
           git diff --cached --quiet || git commit -m "chore: monthly update CNS paper figures and README stats"
           git push
 

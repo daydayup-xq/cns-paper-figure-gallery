@@ -3,16 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CNS Paper Figure Gallery · Cell / Nature / Science 论文主图灵感画廊 (2024–2026 OA)</title>
-<meta name="description" content="全学科 Cell、Nature、Science 正刊及子刊最近三年（2024–2026）Open Access 论文主图（Figure 1 / Graphical Abstract）灵感画廊，顶部多维快速筛选，支持实测 5 色色卡与科研绘图代码一键提取。">
-<meta property="og:title" content="CNS Paper Figure Gallery · 顶刊论文主图灵感画廊">
-<meta property="og:description" content="全学科 Cell / Nature / Science 正刊及子刊 2024–2026 Open Access 论文主图与实测配色画廊。">
+<title>CNS Paper Figure Gallery · Cell / Nature / Science 论文主图与实验结果图灵感画廊</title>
+<meta name="description" content="全学科 Cell、Nature、Science 正刊及子刊论文主图（Fig. 1 / GA）与实验结果大图（Fig. 2–6）灵感画廊，支持整版视觉范式检索、按色系筛选、同篇论文大图串看与 AI 绘图配色一键提取。">
+<meta property="og:title" content="CNS Paper Figure Gallery · 顶刊论文主图与结果图灵感画廊">
+<meta property="og:description" content="全学科 Cell / Nature / Science 正刊及子刊论文主图（Fig. 1 / GA）与实验结果大图（Fig. 2–6）与实测配色画廊。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://daydayup-xq.github.io/cns-paper-figure-gallery/">
 <meta property="og:image" content="https://daydayup-xq.github.io/cns-paper-figure-gallery/docs/banner.png">
 <link rel="canonical" href="https://daydayup-xq.github.io/cns-paper-figure-gallery/">
+<link rel="preconnect" href="https://media.springernature.com" crossorigin>
+<link rel="preconnect" href="https://ars.els-cdn.com" crossorigin>
+<link rel="preconnect" href="https://pmc-oa-opendata.s3.amazonaws.com" crossorigin>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261127c">
+<link rel="stylesheet" href="assets/style.css?v=20261208a">
 </head>
 <body>
 
@@ -26,10 +29,10 @@
       <div class="brand-text">
         <div class="brand-title-row">
           <h1>CNS Paper Figure Gallery</h1>
-          <span class="oa-pill">100% OA · 2024–2026</span>
+          <span class="oa-pill" data-i18n="header.coveragePill">CNS 正刊全量 + OA · 月更</span>
           <a class="repo-star-link" href="https://github.com/daydayup-xq/cns-paper-figure-gallery" target="_blank" rel="noopener noreferrer" data-i18n="repo.star">觉得有用？欢迎点 Star ⭐</a>
         </div>
-        <p class="tagline" data-i18n="tagline.short">Cell · Nature · Science 全学科论文主图与实测配色灵感库 (2024–2026 OA)</p>
+        <p class="tagline" data-i18n="tagline.short">Cell · Nature · Science 全学科论文主图与实验结果大图灵感库（Fig. 1–6 · 配色直取）</p>
         <a class="partner-pill" href="https://xqai.top" target="_blank" rel="noopener noreferrer">
           <span aria-hidden="true">🤝</span>
           <span data-i18n="partner.pillText">赞助伙伴 · XQAI (xqai.top)：ChatGPT Plus / Pro 24h 自助充值（无需密码）↗</span>
@@ -40,6 +43,10 @@
     <div class="hero-right">
       <div class="topbar-actions">
         <button id="palette-studio-btn" class="action-btn accent-btn" type="button" data-i18n="btn.paletteStudio">✨ 精选色系 · Agent</button>
+        <button id="saved-board-btn" class="action-btn saved-nav-btn" type="button" aria-haspopup="dialog" aria-controls="saved-modal">
+          <span data-i18n="btn.savedBoard">★ 收藏夹</span>
+          <span id="saved-count" class="saved-count-badge" hidden>0</span>
+        </button>
         <button id="support-btn" class="action-btn support-btn" type="button" aria-haspopup="dialog" aria-controls="support-modal" data-i18n="btn.support">♡ 支持作者</button>
         <button id="theme-toggle" class="action-btn icon-btn" type="button" title="切换深浅色 / Toggle Theme">🌙</button>
         <button id="lang-toggle" class="action-btn" type="button" title="Switch language">中 / EN</button>
@@ -52,7 +59,7 @@
       <!-- Clickable C·N·S Quick-Filter Stat Pills -->
       <div class="quick-stats" id="hero-stats" role="group" aria-label="Quick CNS publisher stats">
         <button type="button" class="stat-pill stat-all active" data-quick-family="all">
-          <span data-i18n="quick.allStat">全部</span>&nbsp;<b id="stat-total">0</b>&nbsp;<span data-i18n="stat.total">主图</span>
+          <span data-i18n="quick.allStat">全部</span>&nbsp;<b id="stat-total">0</b>&nbsp;<span id="stat-total-label" data-i18n="stat.total">主图</span>
         </button>
         <button type="button" class="stat-pill stat-cell" data-quick-family="cell">
           <i class="dot-sm"></i><b id="stat-cell">0</b>&nbsp;Cell
@@ -74,6 +81,24 @@
 <!-- Sticky Top Filter Console -->
 <div class="top-filter-console" id="top-filter-console">
   <div class="console-inner">
+    <!-- Primary Section Switcher: Hero vs Experimental Results -->
+    <div class="section-switcher-row" id="section-switcher-row">
+      <div class="section-tabs" id="section-tabs" role="tablist" aria-label="Figure gallery sections">
+        <button type="button" class="section-tab active" role="tab" aria-selected="true" data-section="hero">
+          <span class="sec-icon" aria-hidden="true">📐</span>
+          <span data-i18n="section.hero">论文主图 (Fig. 1 / GA)</span>
+          <span class="sec-cnt" id="sec-cnt-hero">0</span>
+        </button>
+        <button type="button" class="section-tab" role="tab" aria-selected="false" data-section="results">
+          <span class="sec-icon" aria-hidden="true">📊</span>
+          <span data-i18n="section.results">实验结果图 (Fig. 2–6)</span>
+          <span class="sec-cnt" id="sec-cnt-results">0</span>
+        </button>
+      </div>
+      <span class="section-hint" id="section-hint" data-i18n="section.heroHint">开篇总览：概念框架、技术路线与核心发现多面板大图</span>
+      <button type="button" id="shuffle-btn" class="shuffle-btn" data-i18n="btn.shuffle" title="Shuffle order for fresh inspiration">🎲 随机灵感</button>
+    </div>
+
     <!-- Control Strip: Search + Journal Dropdown + Sort + Views + Collapse -->
     <div class="console-controls">
       <div class="search-box">
@@ -100,6 +125,7 @@
             <option value="year" data-i18n="sort.year">最新日期 → 级别</option>
             <option value="citations" data-i18n="sort.citations">引用数从高到低</option>
             <option value="title" data-i18n="sort.title">标题 A–Z</option>
+            <option value="shuffle" data-i18n="sort.shuffle">🎲 随机发现</option>
           </select>
         </div>
 
@@ -117,7 +143,7 @@
       </div>
     </div>
 
-    <!-- Quick Research Topic Shortcuts -->
+    <!-- Quick Research Topic Shortcuts + Color-First Swatch Discovery + Active Breadcrumbs -->
     <div class="topic-row" id="topic-row">
       <span class="topic-label" data-i18n="quick.topicsLabel">热门主题</span>
       <div class="topic-chips" id="topic-chips">
@@ -127,6 +153,10 @@
         <button type="button" class="topic-chip" data-topic="diffusion">Diffusion</button>
         <button type="button" class="topic-chip" data-topic="cryo-EM">Cryo-EM</button>
         <button type="button" class="topic-chip" data-topic="quantum">Quantum</button>
+      </div>
+      <div class="color-filter-group">
+        <span class="topic-label has-sep-sm" data-i18n="fl.color">按色系</span>
+        <div class="color-chips" id="color-chips" role="group" aria-label="Palette color family filter"></div>
       </div>
       <div id="active-filter-tags" class="active-filter-tags"></div>
     </div>
@@ -154,7 +184,7 @@
       </div>
 
       <div class="filter-row">
-        <span class="filter-label" data-i18n="fl.pattern">主图类型</span>
+        <span class="filter-label" id="pattern-row-label" data-i18n="fl.pattern">主图范式</span>
         <div class="chips" id="pattern-chips" role="group" aria-label="pattern filter"></div>
       </div>
     </div>
@@ -166,12 +196,12 @@
   <div id="gallery" class="masonry" aria-live="polite"></div>
   <div id="sentinel" class="sentinel" hidden>
     <span class="spinner"></span>
-    <span data-i18n="loading">正在加载更多主图…</span>
+    <span data-i18n="loading">正在加载更多大图…</span>
   </div>
   <div id="end-hint" class="end-hint" hidden></div>
   <div id="empty" class="empty-state" hidden>
     <div class="empty-emoji">🔬</div>
-    <p data-i18n="empty.text">当前筛选条件下暂无匹配主图，试试放宽年份或切换学科方向。</p>
+    <p data-i18n="empty.text">当前筛选条件下暂无匹配大图，试试放宽年份、色系或切换学科方向。</p>
     <button id="reset-all" class="primary-btn" type="button" data-i18n="empty.reset">重置全部筛选</button>
   </div>
 </main>
@@ -180,7 +210,7 @@
   <div class="footer-inner">
     <section>
       <h3 data-i18n="footer.about.h">关于 CNS Paper Figure Gallery</h3>
-      <p data-i18n="footer.about.p">本项目面向全学科科研人员，自动收录 Cell、Nature、Science 正刊及其核心子刊最近三年（2024–2026）Open Access 论文的 Figure 1 与 Graphical Abstract，提供跨学科浏览、构图类型检索与实测色板提取。所有图像均直接引用出版商或 PMC Open Access 官方 CDN 并完整标注 DOI、PMCID 与作者署名。</p>
+      <p data-i18n="footer.about.p">本项目面向全学科科研人员，持续收录 Cell、Nature、Science 正刊及其核心子刊近年论文主图（Figure 1 / GA）与实验结果大图（Fig. 2–6），支持按视觉范式、色系组合与学科方向高效检索，并提供同篇论文大图串看与 AI 绘图配色导出。所有图像均直接引用出版商或 PMC 官方 CDN 并保留完整 DOI 与来源归属。</p>
       <p class="footer-meta-line">
         <span data-i18n="footer.updated">数据更新时间：</span><span id="footer-updated">—</span>
         <span> · </span>
@@ -190,13 +220,13 @@
       </p>
     </section>
     <section>
-      <h3 data-i18n="footer.legend.h">主图视觉类型说明</h3>
-      <ul class="legend-list">
-        <li data-i18n="legend.ga">🎯 视觉摘要 (Graphical Abstract)：高度凝练全文核心发现的单图总览</li>
-        <li data-i18n="legend.mech">🔬 机理与通路 (Mechanism & Pathway)：分子机制、催化循环或信号通路示意</li>
-        <li data-i18n="legend.pipe">📐 实验与算法流程 (Workflow & Pipeline)：研究路线、系统框架与计算流程</li>
-        <li data-i18n="legend.multi">🧩 多面板综合主图 (Multi-Panel)：a/b/c/d 混合排版的典型顶刊组合主图</li>
-        <li data-i18n="legend.char">🗺️ 结构与空间图谱 (Structure & Atlas)：冷冻电镜、空间组学、材料表征与地图</li>
+      <h3 id="footer-legend-heading" data-i18n="footer.legend.h">整版视觉范式说明</h3>
+      <ul class="legend-list" id="footer-legend-list">
+        <li data-i18n="legend.ga">🎯 视觉摘要 (GA)：高度凝练全文核心发现的单屏概览</li>
+        <li data-i18n="legend.mech">🔬 机理与通路：分子机制、催化循环或信号通路示意</li>
+        <li data-i18n="legend.pipe">📐 架构与流程：研究路线、系统框架与计算算法流程</li>
+        <li data-i18n="legend.multi">📊 发现与数据总览：概念引出与关键实验曲线并排的典型 Fig. 1</li>
+        <li data-i18n="legend.char">🗺️ 结构与全景图谱：冷冻电镜、空间组学、材料表征与地理图谱</li>
       </ul>
     </section>
   </div>
@@ -234,6 +264,12 @@
         <p id="lb-journal-meta" class="lb-journal-meta"></p>
         <p id="lb-authors" class="lb-authors"></p>
 
+        <!-- Same-Paper Multi-Figure Switcher -->
+        <div id="lb-paper-figs" class="lb-paper-figs" hidden>
+          <span class="lb-paper-figs-label" data-i18n="lb.paperFigsLabel">同篇论文大图</span>
+          <div id="lb-paper-figs-list" class="lb-paper-figs-list"></div>
+        </div>
+
         <div class="lb-caption-box">
           <div class="lb-caption-head">
             <strong id="lb-fig-label">Fig. 1</strong>
@@ -246,9 +282,9 @@
           <div class="lb-palette-head">
             <span id="lb-palette-title" data-i18n="lb.paletteTitle">提取主图配色（点击色块复制 HEX）</span>
             <div class="palette-export-btns">
-              <button id="lb-copy-py" class="mini-btn" type="button">Python</button>
-              <button id="lb-copy-r" class="mini-btn" type="button">R</button>
-              <button id="lb-copy-css" class="mini-btn" type="button">CSS</button>
+              <button id="lb-copy-py" class="mini-btn" type="button" title="Copy ready-to-run matplotlib/seaborn code">Python</button>
+              <button id="lb-copy-r" class="mini-btn" type="button" title="Copy ready-to-run ggplot2 code">R</button>
+              <button id="lb-copy-css" class="mini-btn" type="button" title="Copy CSS custom properties">CSS</button>
             </div>
           </div>
           <div id="lb-palette" class="lb-palette-swatches"></div>
@@ -256,6 +292,8 @@
         </div>
 
         <div class="lb-actions">
+          <button id="lb-save-btn" class="ghost-btn save-action-btn" type="button">☆ 收藏</button>
+          <button id="lb-copy-prompt" class="ghost-btn prompt-action-btn" type="button" data-i18n="lb.copyPrompt">🤖 AI 复刻 Prompt</button>
           <a id="lb-view-image" class="ghost-btn" target="_blank" rel="noopener noreferrer" data-i18n="lb.viewImage">高清原图 ↗</a>
           <a id="lb-open-paper" class="primary-btn" target="_blank" rel="noopener noreferrer" data-i18n="lb.openPaper">DOI 官网 ↗</a>
           <a id="lb-open-pmc" class="ghost-btn" target="_blank" rel="noopener noreferrer" data-i18n="lb.openPmc">PMC 阅读 ↗</a>
@@ -295,6 +333,31 @@
   </div>
 </div>
 
+<!-- Saved Reference Board Modal -->
+<div id="saved-modal" class="modal" hidden>
+  <div class="modal-backdrop" id="bm-backdrop"></div>
+  <div class="modal-dialog bm-dialog" role="dialog" aria-modal="true" aria-labelledby="bm-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="bm-title" data-i18n="bm.title">★ 个人参考图板 · 分享与 AI 绘图打包</h2>
+        <p class="modal-sub" data-i18n="bm.sub">将论文构图与实验结果大图加入收藏，一键生成分享链接发给课题组同伴，或直接打包导出给科研绘图 AI。</p>
+      </div>
+      <button id="bm-close" class="lightbox-close static-close" type="button" aria-label="Close">×</button>
+    </div>
+
+    <div class="bm-toolbar">
+      <span class="bm-stats" id="bm-count">0</span>
+      <div class="bm-actions">
+        <button id="bm-copy-link" class="pm-agent-btn primary" type="button" data-i18n="bm.copyLink">🔗 复制分享链接</button>
+        <button id="bm-copy-pack" class="pm-agent-btn" type="button" data-i18n="bm.copyPack">🤖 复制 AI 绘图参考包</button>
+        <button id="bm-clear" class="pm-agent-btn bm-danger" type="button" data-i18n="bm.clearAll">🗑 清空收藏</button>
+      </div>
+    </div>
+
+    <div id="bm-grid" class="bm-grid"></div>
+  </div>
+</div>
+
 <!-- Support Author & Sponsor Partner Modal -->
 <div id="support-modal" class="modal" hidden>
   <div class="modal-backdrop" id="sm-backdrop"></div>
@@ -325,8 +388,8 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="assets/i18n.js?v=20261202a"></script>
-<script src="assets/figures.js?v=20261127a"></script>
-<script src="assets/app.js?v=20261202a"></script>
+<script src="assets/i18n.js?v=20261208a"></script>
+<script src="assets/boot.js?v=20261208a"></script>
+<script src="assets/app.js?v=20261208a"></script>
 </body>
 </html>

@@ -13,8 +13,13 @@ from typing import Any
 from urllib.parse import quote
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import build_frontend_bundles  # noqa: E402
+
 DATA_PATH = ROOT_DIR / "data" / "figures.json"
-FIGURES_JS_PATH = ROOT_DIR / "assets" / "figures.js"
 API_V1_DIR = ROOT_DIR / "api" / "v1"
 DEFAULT_BASE_URL = "https://daydayup-xq.github.io/cns-paper-figure-gallery"
 SCHEMA_VERSION = "1.0"
@@ -211,16 +216,11 @@ def main() -> int:
     )
 
     if not args.no_sync_js:
-        FIGURES_JS_PATH.parent.mkdir(parents=True, exist_ok=True)
-        FIGURES_JS_PATH.write_text(
-            f"window.GALLERY_META = {json.dumps(meta, ensure_ascii=False)};\n"
-            f"window.FIGURES = {json.dumps(figures, ensure_ascii=False)};\n",
-            encoding="utf-8",
-        )
+        build_frontend_bundles.build_bundles()
 
     print(
         f"Built static Agent API v1 in {out_dir} "
-        f"({len(full_items)} curated items; figures.js synced={not args.no_sync_js})."
+        f"({len(full_items)} curated items; frontend bundles synced={not args.no_sync_js})."
     )
     return 0
 

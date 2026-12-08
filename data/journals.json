@@ -95,13 +95,95 @@
     },
     {
       "id": "multipanel",
-      "name": "Multi-Panel Teaser",
-      "name_zh": "多面板综合主图"
+      "name": "Discovery & Data Overview",
+      "name_zh": "发现与数据总览"
     },
     {
       "id": "characterization",
       "name": "Structure & Spatial Map",
       "name_zh": "结构与空间图谱"
+    }
+  ],
+  "result_patterns": [
+    {
+      "id": "quantitative-benchmark",
+      "name": "Quantitative & Benchmark",
+      "name_zh": "定量统计与性能评测",
+      "icon": "📈"
+    },
+    {
+      "id": "omics-matrix",
+      "name": "Omics, Matrix & Network",
+      "name_zh": "高维组学与矩阵网络",
+      "icon": "🧬"
+    },
+    {
+      "id": "imaging-characterization",
+      "name": "Imaging & Characterization",
+      "name_zh": "显微成像与材料表征",
+      "icon": "🔬"
+    },
+    {
+      "id": "structural-molecular",
+      "name": "3D Structure & Conformation",
+      "name_zh": "三维结构与分子构象",
+      "icon": "🧊"
+    },
+    {
+      "id": "spatial-system",
+      "name": "Spatial & Spatiotemporal",
+      "name_zh": "空间图谱与时空演化",
+      "icon": "🗺️"
+    },
+    {
+      "id": "mechanism-validation",
+      "name": "Mechanism & Theory Validation",
+      "name_zh": "机制验证与理论模型",
+      "icon": "⚙️"
+    }
+  ],
+  "color_families": [
+    {
+      "id": "blue-teal",
+      "mask": 1,
+      "swatch": "#2563EB",
+      "name": "Blue & Teal",
+      "name_zh": "蓝青色系"
+    },
+    {
+      "id": "red-coral",
+      "mask": 2,
+      "swatch": "#E11D48",
+      "name": "Red & Coral",
+      "name_zh": "红珊瑚系"
+    },
+    {
+      "id": "green-emerald",
+      "mask": 4,
+      "swatch": "#059669",
+      "name": "Green & Emerald",
+      "name_zh": "翠绿生态"
+    },
+    {
+      "id": "purple-violet",
+      "mask": 8,
+      "swatch": "#7C3AED",
+      "name": "Purple & Violet",
+      "name_zh": "紫罗兰系"
+    },
+    {
+      "id": "amber-gold",
+      "mask": 16,
+      "swatch": "#D97706",
+      "name": "Amber & Gold",
+      "name_zh": "琥珀暖金"
+    },
+    {
+      "id": "neutral-contrast",
+      "mask": 32,
+      "swatch": "#475569",
+      "name": "Monochrome & Neutral",
+      "name_zh": "极简黑白灰"
     }
   ],
   "journals": [

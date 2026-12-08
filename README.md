@@ -17,7 +17,8 @@
 
 [![Website](https://img.shields.io/website?down_color=lightgrey&label=Gallery&up_color=blue&up_message=online&url=https://daydayup-xq.github.io/cns-paper-figure-gallery/)](https://daydayup-xq.github.io/cns-paper-figure-gallery/)
 <!-- AUTO:BADGES:START -->
-![Figures](https://img.shields.io/badge/figures-8%2C270-orange)
+![Hero Figures](https://img.shields.io/badge/hero%20figures-8%2C270-orange)
+[![Result Figures](https://img.shields.io/badge/result%20plates-2%2C378-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
 ![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-4661%C2%B72957%C2%B7652-gold)
 [![Curated Palettes](https://img.shields.io/badge/curated%20palettes-10-teal)](#-agent-静态接口beta)
 ![Journals](https://img.shields.io/badge/journals-Cell%C2%B7Nature%C2%B7Science%20(68)-purple)
@@ -77,21 +78,21 @@
 
 ---
 
-**CNS 顶刊论文主图灵感画廊**持续月更收录 **Cell、Nature、Science 三大正刊及 65 本高影响力学科专刊** 近年发表论文的主图（`Figure 1` 与 `Graphical Abstract`；最新总量与各期刊分布见上方徽章与 [📊 收录规模](#-收录规模)）。它是面向科研人员的构图与配色灵感索引，而不是论文评价排行。每张卡片直连原文 DOI / PMC，并自动标注出版体系、期刊级别、学科方向、视觉模式与实测 5 色色卡。
+**CNS 顶刊论文主图灵感画廊**持续月更收录 **Cell、Nature、Science 三大正刊及 65 本高影响力学科专刊** 近年发表论文的 **论文主图（`Figure 1` / `GA`）与三大正刊实验结果大图（`Fig. 2–4`）**（最新总量与各期刊分布见上方徽章与 [📊 收录规模](#-收录规模)）。它是面向科研人员的构图与配色灵感索引，而不是论文评价排行。每张卡片直连原文 DOI / PMC，并自动标注出版体系、期刊级别、学科方向、整版视觉范式与实测 5 色色卡。
 
-- **顶部一键筛选工作台**：打开画廊无需跨屏操作，顶部集成 `全部 · Cell · Nature · Science · ★正刊` 快捷点击统计胶囊、热门研究关键词快选（`CRISPR` / `Single-cell` / `Perovskite` / `Diffusion` / `Cryo-EM` / `Quantum`）、68 本期刊下拉筛选、已选条件面包屑（点击单项清除）以及可一键折叠/展开的筛选芯片栏。
-- **全景多视图展示**：自由切换 **`瀑布流`**、**`等高`** 与高密度 **`紧凑图墙`** 三种视图，默认按 **正刊优先 + 最新日期** 排序，也支持按高引用与标题排序。
-- **无遮挡期刊化卡片 & 色板直取**：每张卡片顶部以彩色边栏区分 `Cell / Nature / Science` 体系并标注期刊与 `Fig. 1 / GA`，完全不遮挡图片内容；底部提供连续 5 色实测色条（自动去除纯白/纯黑背景），支持单点复制 HEX 与一键复制 `Py` 列表。
-- **灯箱大图检视**：点击进入 1:1 高清放大与官方高分辨率原图（`highres`），支持键盘 `←` / `→` 翻页、`Esc` 退出，以及 **Python / R / CSS** 代码导出、`复制 BibTeX` 与 `DOI / PMC` 原文直达。
-- **中英双语 & 深浅色主题 & URL 分享**：顶部支持一键切换 **中文 / English** 与 **☀️ / 🌙 深浅主题**，所有筛选条件实时同步到 URL（如 `?family=cell&tier=flagship&y=2026`）。
-- **官方 CDN 直链收录**：*Nature* 正刊全量收录近年研究论文主图，其余三大期刊与子刊按 Open Access 协议收录；所有图片均直接引用 Elsevier、Springer Nature 与 NCBI PMC Open Data (`pmc-oa-opendata`) 官方图床，保留完整 DOI 与来源归属。
+- **双板块 + 秒开增量架构**：顶部一键切换 **`📐 论文主图 (Fig. 1 / GA)`** 与 **`📊 实验结果图 (Fig. 2–6)`**；前端通过超轻量首屏启动包（`boot.js`）与按需懒加载索引包（`hero-index.js` / `results-index.js`）实现毫秒级首屏渲染与零卡顿多维筛选。
+- **顶部一键筛选 & 按色系发现**：集成 `全部 · Cell · Nature · Science · ★正刊` 快捷点击胶囊、热门主题、**6 大色系圆点直筛**、68 本期刊下拉筛选、**🎲 随机灵感**洗牌发现与已选条件面包屑。
+- **全景多视图展示**：自由切换 **`瀑布流`**、**`等高`** 与高密度 **`紧凑图墙`** 三种视图，默认按 **正刊优先 + 最新日期** 排序，也支持按高引用、标题与随机排序。
+- **无遮挡期刊化卡片 & 个人参考图板**：卡片顶部以彩色边栏区分体系并支持点击 **`☆` 收藏进个人参考图板**（支持一键生成 `?saved=...` 分享链接与 AI 参考打包）；底部提供连续 5 色实测色条与一键复制 `Py` 列表。
+- **灯箱同篇论文串看 & AI 复刻 Prompt**：点击进入 1:1 高清放大与官方高分辨率原图（`highres`），可在同一灯箱内直接横向切换 **本篇论文的 Fig. 1 / Fig. 2 / Fig. 3 / Fig. 4**，并一键导出可直接运行的 **Python (`matplotlib/seaborn`) / R (`ggplot2`) / CSS** 代码、`🤖 AI 复刻 Prompt` 与 `BibTeX`。
+- **官方 CDN 直链收录**：*Nature* 正刊全量收录近年研究论文主图与结果图，其余三大期刊与子刊按 Open Access 协议收录；所有图片均直接引用 Elsevier、Springer Nature 与 NCBI PMC Open Data (`pmc-oa-opendata`) 官方图床，保留完整 DOI 与来源归属。
 
 ---
 
 ## 📊 收录规模
 
 <!-- AUTO:SCALE:START -->
-当前全库共收录 **8,270 张** 2024–2026 年 CNS 主图（*Nature* 正刊全量 + 其余期刊 Open Access），覆盖配置中的全部 **68 本** CNS 正刊与子刊（数据更新于 `2026-12-02`）：
+当前全库共收录 **8,270 张论文主图（Fig. 1 / GA）** 与 **2,378 张三大正刊实验结果大图（Fig. 2–4）**，涵盖 2024–2026 年（*Nature* 正刊全量 + 其余期刊 Open Access），覆盖配置中的全部 **68 本** CNS 正刊与子刊（数据更新于 `2026-12-08`）：
 
 | 出版体系 | 2024 | 2025 | 2026 | 主图合计 | ★ 三大正刊 | 核心专刊大子刊 | 综合 / 小子刊 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -99,6 +100,18 @@
 | 🔴 **Nature Portfolio** | 1,185 | 1,726 | 2,502 | **5,413** | 3,622 | 1,761（36 本） | 30（*Nat Commun*） |
 | 🔵 **Science Family** | 277 | 293 | 247 | **817** | 151 | 74（4 本） | 592（*Sci Adv*） |
 | **总计** | **1,851** | **2,560** | **3,859** | **8,270** | **4,661** | **2,957** | **652** |
+
+### 实验结果图（Fig. 2–4 正刊整版大图）
+
+| 结果图视觉范式 | 🟢 Cell | 🔴 Nature | 🔵 Science | 合计 | 直达浏览 |
+|---|---:|---:|---:|---:|---|
+| 📈 **定量统计与性能评测** (`quantitative-benchmark`) | 210 | 395 | 122 | **727** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
+| 🧬 **高维组学与矩阵网络** (`omics-matrix`) | 203 | 168 | 85 | **456** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
+| 🔬 **显微成像与材料表征** (`imaging-characterization`) | 176 | 305 | 108 | **589** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
+| 🧊 **三维结构与分子构象** (`structural-molecular`) | 26 | 72 | 61 | **159** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
+| 🗺️ **空间图谱与时空演化** (`spatial-system`) | 50 | 150 | 16 | **216** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
+| ⚙️ **机制验证与理论模型** (`mechanism-validation`) | 85 | 110 | 36 | **231** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
+| **总计** | **750** | **1,200** | **428** | **2,378** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
 
 ### 按学科方向划分
 
@@ -130,11 +143,11 @@
 <!-- AUTO:PATTERNS:START -->
 | 标签 | 数量 | 含义与构图参考场景 | 直达筛选 |
 |---|---:|---|---|
-| 🎯 `graphical-abstract` | **481** | 单图视觉摘要（GA），用一眼看懂的概览凝练研究核心发现（含大量 Cell 系 `fx1` 官方摘要图） | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=graphical-abstract) |
-| 🔬 `mechanism` | **1,133** | 分子结合机制、催化循环、细胞或神经信号通路示意图 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
-| 📐 `pipeline` | **686** | 端到端实验路线、系统架构、AI 模型流程或研究框架图 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
-| 🧩 `multipanel` | **5,073** | 典型顶刊 `a/b/c/d` 组合主图，兼顾概念示意与关键实验曲线/表征 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
-| 🗺️ `characterization` | **897** | 冷冻电镜分子结构、空间转录组图谱、材料微观表征及地图分布 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
+| 🎯 `graphical-abstract` | **481** | 单图视觉摘要（GA），用一眼看懂的概览凝练研究核心发现（含 Cell 系 `fx1` 摘要图） | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=graphical-abstract) |
+| 🔬 `mechanism` | **1,607** | 分子结合机制、催化循环、细胞或神经信号通路示意图 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
+| 📐 `pipeline` | **989** | 端到端实验路线、系统架构、AI 模型流程或研究框架图 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
+| 📊 `multipanel` | **4,196** | 典型顶刊 `Fig. 1` 发现总览：概念引出与核心实验曲线/表征并排组合 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
+| 🗺️ `characterization` | **997** | 冷冻电镜分子结构、空间转录组全景图谱、材料表征及地理分布 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
 <!-- AUTO:PATTERNS:END -->
 
 ---
@@ -205,7 +218,7 @@ scale_color_manual(values = palette)
 ```
 
 - **双层色系兼容**：未核对条目保留原有 `palette` 自动提取色系；已通过视觉核对的条目在 `data/figures.json` 中新增 `palette_curated`（`status: "verified"`），画廊卡片自动优先展示精选角色色块并附带 `✨ 精选色系` 与 `Agent JSON ↗` 入口。
-- **确定性同步构建**：新增或修改 `palette_curated` 后，运行以下命令即可同步更新 `api/v1/` 与 `assets/figures.js`：
+- **确定性同步构建**：新增或修改 `palette_curated` 后，运行以下命令即可同步更新 `api/v1/` 与前端轻量打包索引（`boot.js` / `hero-index.js` / `results-index.js`）：
 
 ```bash
 python -X utf8 scripts/build_agent_api.py
@@ -227,18 +240,20 @@ cd cns-paper-figure-gallery
 # 方式一：本地 HTTP 服务预览（或直接双击打开 index.html）
 python -m http.server 8080
 
-# 方式二：增量采集最近三年 CNS 主图（Nature 正刊全量 + 其余期刊 OA，每次最多新增 500 篇，正刊与大子刊优先；需 requests、pillow）
+# 方式二：增量采集主图与正刊结果大图（需 requests、pillow）
 python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 32
+python -X utf8 scripts/crawl_result_figures.py --merge --max-new 300 --workers 24
+python -X utf8 scripts/build_frontend_bundles.py
 python -X utf8 scripts/sync_readme_stats.py
 python -X utf8 scripts/validate_gallery.py
 ```
 
-- **每月自动更新**：仓库内置 [`.github/workflows/update-figures.yml`](.github/workflows/update-figures.yml) 与 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)，每月 1 日 03:00 UTC（北京时间 11:00）自动增量采集最多 500 篇最新 CNS 主图（正刊与核心大子刊优先），同步更新 `README.md` / `README.en.md` 统计数据并发布新版 **GitHub Pages**。
+- **每月自动更新**：仓库内置 [`.github/workflows/update-figures.yml`](.github/workflows/update-figures.yml) 与 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)，每月 1 日 03:00 UTC（北京时间 11:00）自动增量采集最新 CNS 主图（最多 500 篇）与正刊结果大图（最多 300 张），同步重建前端秒开数据包、更新 `README.md` / `README.en.md` 统计数据并发布新版 **GitHub Pages**。
 
 ## 🗃️ 仓库结构
 
 ```text
-├── index.html                  # 画廊主页（顶部筛选工作台 / 多视图 / 灯箱 / 配色库 / 支持作者弹窗）
+├── index.html                  # 画廊主页（双板块切换 / 按色系筛选 / 同文串看灯箱 / 个人参考图板）
 ├── support.html                # 独立赞赏支持与赞助伙伴页面（中英双语）
 ├── README.md / README.en.md    # 中英文项目文档（动态统计区块自动同步）
 ├── api/v1/
@@ -246,20 +261,25 @@ python -X utf8 scripts/validate_gallery.py
 │   ├── curated.json            # Agent 全量精选数据包
 │   └── items/{id}.json         # 单图完整元数据、角色色板与版式参考接口
 ├── assets/
-│   ├── style.css / app.js      # 样式与前端交互逻辑
+│   ├── style.css / app.js      # 样式与高速事件委托交互引擎（content-visibility 优化）
 │   ├── i18n.js                 # 中英文切换词典
-│   ├── figures.js              # 前端内联数据集（由 data/figures.json 同步生成）
+│   ├── boot.js                 # 超轻量首屏启动包（全局计数 + 首屏卡片 + 精选色系）
+│   ├── hero-index.js           # 论文主图紧凑元组索引包（异步加载）
+│   ├── results-index.js        # 实验结果图紧凑元组索引包（按需懒加载）
 │   ├── logo.png / favicon.png  # 网站品牌 Logo 与浏览器图标
 │   └── wechat-pay.jpg          # 作者赞赏收款码
 ├── data/
-│   ├── journals.json           # 68 本 CNS 期刊配置与学科映射表
-│   └── figures.json            # 全量论文主图元数据权威清单（每月自动增量更新，含可选 palette_curated）
+│   ├── journals.json           # 68 本 CNS 期刊、视觉范式与色系映射配置
+│   ├── figures.json            # 全量论文主图权威清单（含可选 palette_curated）
+│   └── result_figures.json     # 三大正刊实验结果大图权威清单（Fig. 2–4）
 ├── docs/                       # 项目横幅与赞助伙伴视觉资产
 ├── scripts/
-│   ├── crawl_cns_figures.py    # OpenAlex + NCBI E-Utilities + 官方 CDN 采集与色板提取管线
-│   ├── build_agent_api.py      # 从 palette_curated 生成 /api/v1/ 并同步 assets/figures.js
-│   ├── sync_readme_stats.py    # 从 data/figures.json 自动同步中英文 README 徽章与统计表
-│   └── validate_gallery.py     # 数据完整性、Agent API、README 同步与静态资源校验
+│   ├── crawl_cns_figures.py    # OpenAlex + NCBI E-Utilities + 官方 CDN 主图采集管线
+│   ├── crawl_result_figures.py # 三大正刊 Fig. 2–4 实验结果图与 JATS XML 图注采集管线
+│   ├── build_agent_api.py      # 从 palette_curated 生成 /api/v1/
+│   ├── build_frontend_bundles.py # 生成 boot.js + hero-index.js + results-index.js 与 6-bit 色系掩码
+│   ├── sync_readme_stats.py    # 从 data/*.json 自动同步中英文 README 徽章与统计表
+│   └── validate_gallery.py     # 主图/结果图完整性、Agent API、包校验与 README 同步校验
 └── .github/workflows/          # Pages 部署与每月定时增量更新工作流
 ```
 

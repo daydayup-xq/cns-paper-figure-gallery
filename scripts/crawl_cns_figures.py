@@ -270,58 +270,37 @@ def classify_pattern(fig_label: str, caption: str, title: str, is_ga: bool) -> s
     txt = f"{fig_label} {caption} {title}".lower()
     if any(k in txt for k in ("graphical abstract", "visual summary", "overview schematic")):
         return "graphical-abstract"
-    if any(
-        k in txt
-        for k in (
-            "workflow",
-            "pipeline",
-            "architecture",
-            "framework",
-            "protocol",
-            "flowchart",
-            "training",
-            "model overview",
-            "experimental design",
-            "study design",
-        )
-    ):
-        return "pipeline"
-    if any(
-        k in txt
-        for k in (
-            "mechanism",
-            "pathway",
-            "signaling",
-            "signalling",
-            "catalytic cycle",
-            "schematic of",
-            "schematic illustration",
-            "proposed mechanism",
-            "working model",
-        )
-    ):
-        return "mechanism"
-    if any(
-        k in txt
-        for k in (
-            "cryo-em",
-            "crystal structure",
-            "spatial",
-            "umap",
-            "atlas",
-            "tomography",
-            "microscopy",
-            "tem ",
-            "sem ",
-            "afm ",
-            "global map",
-            "distribution map",
-        )
-    ):
-        return "characterization"
-    # Multi-panel check: labels like a, b, c, d or (A) (B) (C)
-    if re.search(r"(\bb\b.*\bc\b|\(b\).*\(c\)|panels?\s+a)", txt):
-        return "multipanel"
+
+    scores = {
+        "pipeline": sum(
+            1 for k in (
+                "workflow", "pipeline", "architecture", "framework", "algorithm",
+                "foundation model", "large language model", "transformer", "diffusion model",
+                "neural network", "machine learning", "deep learning", "protocol",
+                "benchmark", "experimental design", "study design", "model overview",
+                "overview of the", "computational",
+            ) if k in txt
+        ),
+        "mechanism": sum(
+            1 for k in (
+                "mechanism", "pathway", "signaling", "signalling", "catalytic",
+                "working model", "schematic", "regulation of", "activation of",
+                "circuit", "interaction", "binding mode", "allosteric",
+            ) if k in txt
+        ),
+        "characterization": sum(
+            1 for k in (
+                "cryo-em", "crystal structure", "atomic structure", "atomic-resolution",
+                "microscopy", "confocal", "tem ", "sem ", "afm ", "tomography",
+                "spatial transcriptom", "spatial atlas", "spatial map", "umap",
+                "single-cell atlas", "global map", "distribution map", "geographic",
+                "x-ray diffraction", "spectroscop", "electron density", "connectome",
+            ) if k in txt
+        ),
+    }
+    best_pat, best_score = max(scores.items(), key=lambda kv: kv[1])
+    if best_score > 0:
+        return best_pat
     return "multipanel"
 
 
@@ -1359,7 +1338,7 @@ def interleave_tier_candidates(
     return ordered
 
 
-def write_outputs(journals_cfg: dict[str, Any], figures: list[dict[str, Any]]) -> None:
+def write_outputs(journals_cfg: dict[str, Any], figures: list[dict[str, Any]], rebuild_bundles: bool = False) -> None:
     tier_rank = {"flagship": 0, "subjournal": 1, "oa-series": 2}
     figures.sort(
         key=lambda f: (
@@ -1377,12 +1356,13 @@ def write_outputs(journals_cfg: dict[str, Any], figures: list[dict[str, Any]]) -
         json.dumps({"meta": meta, "figures": figures}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    FIGURES_JS_PATH.write_text(
-        f"window.GALLERY_META = {json.dumps(meta, ensure_ascii=False)};\n"
-        f"window.FIGURES = {json.dumps(figures, ensure_ascii=False)};\n",
-        encoding="utf-8",
-    )
+    if rebuild_bundles:
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import build_frontend_bundles  # noqa: E402
+
+        build_frontend_bundles.build_bundles()
 
 
 def main() -> int:
@@ -1551,7 +1531,7 @@ def main() -> int:
             f"Target already reached (existing={len(existing_by_doi)}, needed=0); nothing new to crawl.",
             flush=True,
         )
-        write_outputs(journals_cfg, list(existing_by_doi.values()))
+        write_outputs(journals_cfg, list(existing_by_doi.values()), rebuild_bundles=True)
         return 0
 
     t0 = time.time()
@@ -1654,8 +1634,8 @@ def main() -> int:
             merged_by_doi[k] = f
     all_figures = list(merged_by_doi.values())
 
-    write_outputs(journals_cfg, all_figures)
-    print(f"Saved {len(all_figures)} total figures to {FIGURES_JSON_PATH} and {FIGURES_JS_PATH}.")
+    write_outputs(journals_cfg, all_figures, rebuild_bundles=True)
+    print(f"Saved {len(all_figures)} total figures to {FIGURES_JSON_PATH} and rebuilt frontend bundles.")
     return 0
 
 
