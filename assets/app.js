@@ -1576,19 +1576,29 @@
   }
 
   function buildAgentImportPrompt() {
+    const siteBase = PUBLIC_API_BASE.replace(/\/api\/v1$/, "");
+    const hTotal = (BOOT.heroCounts && BOOT.heroCounts.total) || 0;
+    const rTotal = (BOOT.resultCounts && BOOT.resultCounts.total) || 0;
+    const totalStr = hTotal + rTotal > 0 ? (hTotal + rTotal).toLocaleString() : "13,000+";
     if (state.lang === "en") {
       return [
-        "Please fetch verified Nature/Science/Cell flagship figure palettes and layout blueprints from the CNS Paper Figure Gallery static Agent API:",
-        `- Lightweight index: ${PUBLIC_API_BASE}/index.json`,
-        `- Full curated bundle (roles + layout_notes): ${PUBLIC_API_BASE}/curated.json`,
-        "Select the entry that best matches my research domain and figure type, strictly follow palette.roles (primary / accent / neutral / background) and reference.layout_notes, and generate the plotting code.",
+        `Search all ${totalStr} Cell/Nature/Science Hero & Experimental Result figures from the CNS Paper Figure Gallery static Agent API:`,
+        `- LLM auto-discovery guide (1-hop & 2-hop recipes): ${siteBase}/llms.txt`,
+        `- Machine-readable manifest (facets, topics, inverted index): ${PUBLIC_API_BASE}/manifest.json`,
+        `- Topic shortcuts: ${PUBLIC_API_BASE}/search/topics.json`,
+        `- Verified curated flagship palettes (roles + layout_notes): ${PUBLIC_API_BASE}/curated.json`,
+        `- Interactive / JSON browser endpoint: ${siteBase}/agent.html?q=<keyword>&section=all&limit=10&format=json`,
+        "Pick the closest reference plates (Hero Fig. 1 and/or Result Fig. 2-4), strictly follow palette roles and layout cues, and generate plotting code.",
       ].join("\n");
     }
     return [
-      "请从 CNS Paper Figure Gallery 静态 Agent 接口读取已核对的 Nature/Science/Cell 正刊主图配色与版式参考：",
-      `- 轻量索引：${PUBLIC_API_BASE}/index.json`,
-      `- 全量精选（含色板角色与版式说明）：${PUBLIC_API_BASE}/curated.json`,
-      "请结合我的研究方向与图表类型，从中挑选最匹配的正刊条目，严格按 palette.roles（primary / accent / neutral / background）与 reference.layout_notes 设计配图并输出绘图代码。",
+      `请通过 CNS Paper Figure Gallery 静态 Agent 快速搜索接口检索全库 ${totalStr} 张 Cell/Nature/Science 主图与实验结果大图：`,
+      `- AI 导航说明书（1 跳分面/主题与 2 跳倒排索引协议）：${siteBase}/llms.txt`,
+      `- 结构化总清单（全部枚举与分片模板）：${PUBLIC_API_BASE}/manifest.json`,
+      `- 热门科研主题 1 跳索引：${PUBLIC_API_BASE}/search/topics.json`,
+      `- 已核对正刊精选色系（含语义角色与版式说明）：${PUBLIC_API_BASE}/curated.json`,
+      `- 可交互 / JSON 搜索入口：${siteBase}/agent.html?q=<关键词>&section=all&limit=10&format=json`,
+      "请结合我的研究方向与图表类型检索最匹配的参考大图，严格遵循配色角色与构图说明并输出绘图代码。",
     ].join("\n");
   }
 

@@ -1,0 +1,82 @@
+# CNS Paper Figure Gallery
+
+> Curated, zero-auth static index of **13,048 scientific figures** (8,270 Hero / Fig. 1 / Graphical Abstracts + 4,778 Experimental Result plates Fig. 2–4) from Cell, Nature, Science and 65 specialty sub-journals (2024–2026). Updated `2026-12-08T07:46:21Z`. All JSON endpoints are CORS-friendly static files on GitHub Pages.
+
+## Quick Start for AI Agents
+
+1. **Manifest (all URLs, counts, taxonomy)**: [https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json)
+2. **Verified curated flagship palettes (10 items, roles + layout notes)**: [https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/curated.json](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/curated.json)
+3. **1-hop facet shards (top 40–80 ranked hits, <100 KB each)**:
+   - Section + Discipline: `https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/facets/{section}-disc-{discipline}.json`
+   - Section + Pattern: `https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/facets/{section}-pat-{pattern}.json`
+   - Section + Color: `https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/facets/{section}-color-{color}.json`
+   - Section + Family: `https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/facets/{section}-fam-{family}.json`
+   - Cross (Section + Discipline + Pattern): `https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/facets/{section}-disc-{discipline}-pat-{pattern}.json`
+4. **1-hop keyword/topic shards (balanced Hero + Results, <=50 hits)**: [https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics.json](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics.json)
+5. **2-hop arbitrary keyword lookup (all 13,048 figures, no JS needed)**:
+   - Step 1: Fetch `https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/terms/{term[:2]}.json` -> get `terms[term]` (list of up to 24 ranked integer `doc` IDs).
+   - Step 2: Fetch `https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/docs/{doc // 200:02d}.json` -> filter `items` where `item.doc` is in the matched IDs.
+6. **Interactive / JS-browser search endpoint**: `https://daydayup-xq.github.io/cns-paper-figure-gallery/agent.html?q=umap&section=all&limit=10&format=json` (supports `q`, `section`, `discipline`, `pattern`, `family`, `tier`, `year`, `color`, `journal`, `curated=1`, `limit`, `format=json`).
+
+## Valid Enum IDs
+
+- `section`: `hero`, `results`
+- `family`: nature, science, cell
+- `tier`: flagship, subjournal, oa-series
+- `discipline`: bio-med, mat-chem, energy-env, phys-eng, ai-comp, inter-soc
+- `hero pattern`: graphical-abstract, mechanism, pipeline, multipanel, characterization
+- `result pattern`: quantitative-benchmark, omics-matrix, imaging-characterization, structural-molecular, spatial-system, mechanism-validation
+- `color`: blue-teal, red-coral, green-emerald, purple-violet, amber-gold, neutral-contrast
+
+## Top 1-Hop Topic Shortcuts
+
+- [schematic](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/schematic.json) (1305 hits: 86 hero, 1219 results)
+- [protein](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/protein.json) (956 hits: 561 hero, 395 results)
+- [cancer](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/cancer.json) (930 hits: 629 hero, 301 results)
+- [immune](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/immune.json) (911 hits: 591 hero, 320 results)
+- [tem-sem](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/tem-sem.json) (727 hits: 205 hero, 522 results)
+- [pathway](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/pathway.json) (722 hits: 430 hero, 292 results)
+- [brain](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/brain.json) (668 hits: 452 hero, 216 results)
+- [tumor](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/tumor.json) (644 hits: 388 hero, 256 results)
+- [genomics](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/genomics.json) (636 hits: 411 hero, 225 results)
+- [neuron](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/neuron.json) (617 hits: 361 hero, 256 results)
+- [rna](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/rna.json) (615 hits: 320 hero, 295 results)
+- [membrane](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/membrane.json) (571 hits: 373 hero, 198 results)
+- [single-cell](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/single-cell.json) (550 hits: 226 hero, 324 results)
+- [t-cell](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/t-cell.json) (517 hits: 265 hero, 252 results)
+- [behavior](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/behavior.json) (505 hits: 361 hero, 144 results)
+- [heatmap](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/heatmap.json) (468 hits: 0 hero, 468 results)
+- [dna](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/dna.json) (451 hits: 293 hero, 158 results)
+- [metabolism](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/metabolism.json) (424 hits: 264 hero, 160 results)
+- [virus](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/virus.json) (391 hits: 243 hero, 148 results)
+- [network](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/network.json) (389 hits: 246 hero, 143 results)
+- [quantum](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/quantum.json) (381 hits: 286 hero, 95 results)
+- [epigenetics](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/epigenetics.json) (377 hits: 217 hero, 160 results)
+- [microbiome](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/microbiome.json) (375 hits: 229 hero, 146 results)
+- [transcriptomics](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/transcriptomics.json) (334 hits: 178 hero, 156 results)
+- [spectra](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/spectra.json) (329 hits: 91 hero, 238 results)
+- [benchmark](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/benchmark.json) (328 hits: 53 hero, 275 results)
+- [plant](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/plant.json) (320 hits: 221 hero, 99 results)
+- [umap](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/umap.json) (319 hits: 3 hero, 316 results)
+- [aging](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/aging.json) (309 hits: 192 hero, 117 results)
+- [photonics](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/photonics.json) (309 hits: 219 hero, 90 results)
+
+## Minimal 2-Hop Python Lookup (stdlib only)
+
+```python
+import json, urllib.request
+BASE = "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search"
+get = lambda p: json.load(urllib.request.urlopen(f"{BASE}/{p}"))
+term = "ferroelectric"
+doc_ids = get(f"terms/{term[:2]}.json")["terms"].get(term, [])[:5]
+chunks = {d // 200 for d in doc_ids}
+docs = {it["doc"]: it for c in chunks for it in get(f"docs/{c:02d}.json")["items"]}
+for d in doc_ids:
+    print(docs[d]["j"], docs[d]["y"], docs[d]["fig"], docs[d]["hd"])
+```
+
+## Notes & Attribution
+
+- Images link directly to official publisher CDNs (Springer Nature, Elsevier) and AWS Open Data `pmc-oa-opendata` with full DOI and source attribution. Use strictly for scholarly figure design and layout reference.
+- Repository: https://github.com/daydayup-xq/cns-paper-figure-gallery
+- Live Gallery: https://daydayup-xq.github.io/cns-paper-figure-gallery/

@@ -53,6 +53,8 @@ def main() -> int:
 
     required_files = [
         ROOT_DIR / "index.html",
+        ROOT_DIR / "agent.html",
+        ROOT_DIR / "llms.txt",
         ROOT_DIR / "README.md",
         ROOT_DIR / "README.en.md",
         ROOT_DIR / "LICENSE",
@@ -66,6 +68,8 @@ def main() -> int:
         DATA_DIR / "journals.json",
         DATA_DIR / "figures.json",
         DATA_DIR / "result_figures.json",
+        API_V1_DIR / "manifest.json",
+        API_V1_DIR / "search" / "topics.json",
     ]
     for path in required_files:
         if not path.exists() or (path.name != ".nojekyll" and path.stat().st_size == 0):
@@ -286,6 +290,123 @@ def main() -> int:
                 if item_payload != cur_by_id.get(cid):
                     errors.append(f"api/v1/items/{cid}.json differs from api/v1/curated.json entry")
 
+    # Verify static Agent fast-search index, manifest.json, and llms.txt (schema 1.1)
+    llms_path = ROOT_DIR / "llms.txt"
+    manifest_path = API_V1_DIR / "manifest.json"
+    search_dir = API_V1_DIR / "search"
+    topics_idx_path = search_dir / "topics.json"
+    search_stats = {"facets": 0, "topics": 0, "terms": 0, "docs": 0, "total_mb": 0.0}
+
+    llms_size = llms_path.stat().st_size
+    if llms_size > 16 * 1024:
+        errors.append(f"llms.txt exceeds 16 KB budget ({llms_size} bytes)")
+    manifest_size = manifest_path.stat().st_size
+    if manifest_size > 32 * 1024:
+        errors.append(f"api/v1/manifest.json exceeds 32 KB budget ({manifest_size} bytes)")
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        errors.append(f"Invalid JSON in api/v1/manifest.json: {exc}")
+        manifest = {}
+
+    if manifest:
+        if manifest.get("schema_version") != "1.1":
+            errors.append(f"api/v1/manifest.json schema_version must be '1.1', got {manifest.get('schema_version')!r}")
+        m_counts = manifest.get("counts") or {}
+        expected_total = len(figures) + len(result_figures)
+        if m_counts.get("hero") != len(figures):
+            errors.append(f"manifest counts.hero={m_counts.get('hero')} != {len(figures)}")
+        if m_counts.get("results") != len(result_figures):
+            errors.append(f"manifest counts.results={m_counts.get('results')} != {len(result_figures)}")
+        if m_counts.get("total") != expected_total:
+            errors.append(f"manifest counts.total={m_counts.get('total')} != {expected_total}")
+        if m_counts.get("curated") != len(curated_ids):
+            errors.append(f"manifest counts.curated={m_counts.get('curated')} != {len(curated_ids)}")
+
+        # Check facet shards
+        facets_dir = search_dir / "facets"
+        facet_files = sorted(facets_dir.glob("*.json")) if facets_dir.is_dir() else []
+        search_stats["facets"] = len(facet_files)
+        if len(facet_files) != manifest.get("facet_file_count"):
+            errors.append(f"facet file count {len(facet_files)} != manifest.facet_file_count {manifest.get('facet_file_count')}")
+        m_fcounts = manifest.get("facet_counts") or {}
+        for sec in ("hero", "results"):
+            sc = m_fcounts.get(sec) or {}
+            for kind, prefix in (("discipline", "disc"), ("pattern", "pat"), ("color", "color"), ("family", "fam")):
+                for key, cnt in (sc.get(kind) or {}).items():
+                    if cnt > 0 and not (facets_dir / f"{sec}-{prefix}-{key}.json").exists():
+                        errors.append(f"Missing facet shard: facets/{sec}-{prefix}-{key}.json")
+        for fp in facet_files:
+            fsz = fp.stat().st_size
+            if fsz > 150 * 1024:
+                errors.append(f"Facet shard exceeds 150 KB: {fp.name} ({fsz} bytes)")
+            try:
+                json.loads(fp.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"Invalid facet JSON {fp.name}: {exc}")
+
+        # Check topics index & shards
+        topics_dir = search_dir / "topics"
+        try:
+            topics_idx = json.loads(topics_idx_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"Invalid topics.json: {exc}")
+            topics_idx = {}
+        topic_list = topics_idx.get("topics") or []
+        search_stats["topics"] = len(topic_list)
+        if not topic_list:
+            errors.append("api/v1/search/topics.json has no topics")
+        for tentry in topic_list:
+            slug = tentry.get("slug", "")
+            tp = topics_dir / f"{slug}.json"
+            if not tp.exists():
+                errors.append(f"Missing topic shard: topics/{slug}.json")
+                continue
+            tsz = tp.stat().st_size
+            if tsz > 150 * 1024:
+                errors.append(f"Topic shard exceeds 150 KB: {tp.name} ({tsz} bytes)")
+            try:
+                json.loads(tp.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"Invalid topic JSON {tp.name}: {exc}")
+
+        # Check inverted index term shards
+        terms_dir = search_dir / "terms"
+        term_files = sorted(terms_dir.glob("*.json")) if terms_dir.is_dir() else []
+        search_stats["terms"] = len(term_files)
+        if not term_files:
+            errors.append("Missing term shards under api/v1/search/terms/")
+        for tp in term_files:
+            tsz = tp.stat().st_size
+            if tsz > 150 * 1024:
+                errors.append(f"Term shard exceeds 150 KB: {tp.name} ({tsz} bytes)")
+            try:
+                json.loads(tp.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"Invalid term JSON {tp.name}: {exc}")
+
+        # Check chunked doc store covers every doc 0..expected_total-1
+        docs_dir = search_dir / "docs"
+        doc_files = sorted(docs_dir.glob("*.json")) if docs_dir.is_dir() else []
+        search_stats["docs"] = len(doc_files)
+        covered_docs: list[int] = []
+        for dp in doc_files:
+            dsz = dp.stat().st_size
+            if dsz > 250 * 1024:
+                errors.append(f"Doc chunk exceeds 250 KB: {dp.name} ({dsz} bytes)")
+            try:
+                chunk_obj = json.loads(dp.read_text(encoding="utf-8"))
+                for it in chunk_obj.get("items") or []:
+                    covered_docs.append(int(it["doc"]))
+            except Exception as exc:
+                errors.append(f"Invalid doc chunk JSON {dp.name}: {exc}")
+        if sorted(covered_docs) != list(range(expected_total)):
+            errors.append(f"Doc chunks do not contiguously cover 0..{expected_total - 1} (got {len(covered_docs)} docs)")
+
+        total_search_bytes = sum(p.stat().st_size for p in search_dir.rglob("*.json")) if search_dir.is_dir() else 0
+        search_stats["total_mb"] = round(total_search_bytes / (1024 * 1024), 2)
+
     # Verify README.md and README.en.md stats blocks match current datasets
     try:
         stale_readmes = sync_readme_stats.sync_readmes(check=True)
@@ -301,6 +422,10 @@ def main() -> int:
     print(f"Hero figures   : {len(figures)}")
     print(f"Result figures : {len(result_figures)}")
     print(f"Curated API    : {len(curated_ids)} verified items")
+    print(
+        f"Agent Search   : facets={search_stats['facets']}, topics={search_stats['topics']}, "
+        f"terms={search_stats['terms']}, docs={search_stats['docs']} ({search_stats['total_mb']} MB)"
+    )
     print(f"Hero Families  : {dict(family_counts)}")
     print(f"Result Families: {dict(res_family_counts)}")
     print(f"Hero Tiers     : {dict(tier_counts)}")

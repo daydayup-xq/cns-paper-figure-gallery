@@ -176,13 +176,28 @@ scale_color_manual(values = palette)
 
 ## 🤖 Agent 静态接口（Beta）
 
-为方便科研绘图 Agent、脚本工作流或浏览器插件直接读取经视觉核对的正刊精选色板与版式骨架，站点发布目录内置了纯静态 JSON 接口（`schema_version: "1.0"`，无需鉴权，CORS 友好的 GitHub Pages 静态文件）：
+为方便用户直接把网站链接丢给 ChatGPT / Claude / Codex / 科研绘图 Agent，或让脚本工作流在零后端、零鉴权、CORS 友好的条件下高速检索全库主图与实验结果大图，站点同时提供 **`llms.txt` 自动发现引导**、**全库静态分片快搜索引（`schema_version: "1.1"`）**、**可交互 JSON 搜索页（`agent.html`）** 与 **已核对正刊精选色板接口（`schema_version: "1.0"`）**：
 
 | 接口路径 | 用途说明 | 在线访问示例 |
 |---|---|---|
-| `api/v1/index.json` | 轻量检索清单（含 `id`、`journal`、`year`、`discipline`、`figure_type`、`item_api_url`、`primary_colors`） | [`index.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/index.json) |
+| `llms.txt` | **AI 首读导航**：1 跳/2 跳检索协议、合法枚举 ID、Top 30 主题直链与 10 行 Python 查询代码 | [`llms.txt`](https://daydayup-xq.github.io/cns-paper-figure-gallery/llms.txt) |
+| `api/v1/manifest.json` | 机器可读总清单（实时总量、枚举、分面 URL 模板与分片统计，`schema_version: "1.1"`） | [`manifest.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json) |
+| `api/v1/search/facets/*.json` | **1 跳分面榜**：按 `section × (discipline / pattern / color / family)` 与交叉组合预排序（每片 `<100 KB`） | [`hero-disc-ai-comp-pat-pipeline.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/facets/hero-disc-ai-comp-pat-pipeline.json) |
+| `api/v1/search/topics.json` & `topics/{slug}.json` | **1 跳热门主题/图表元素分片**（如 `umap`、`crispr`、`perovskite`、`cryo-em`，主图+结果图均衡 Top 50） | [`topics.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics.json) |
+| `api/v1/search/terms/{xx}.json` & `docs/{cc}.json` | **2 跳全库倒排索引**：任意关键词先查 2 字符前缀分片取 Top 24 文档 ID，再按 `doc // 200` 拉取对应文档块 | [`fe.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/terms/fe.json) |
+| `agent.html?q=...&format=json` | **浏览器 / JS Agent 快搜页**：支持 `q` / `section` / `discipline` / `pattern` / `color` / `tier` / `limit` / `format=json` | [`agent.html?q=umap&section=results&limit=5`](https://daydayup-xq.github.io/cns-paper-figure-gallery/agent.html?q=umap&section=results&limit=5) |
+| `api/v1/index.json` | 精选轻量清单（v1.0 向后兼容，仅已核对正刊色系） | [`index.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/index.json) |
 | `api/v1/curated.json` | 全量精选合集（一次性返回全部已核对条目完整字段，适合批量上下文注入） | [`curated.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/curated.json) |
 | `api/v1/items/{id}.json` | 单图详情接口（含论文元数据、高清原图直链、语义分角色色板与中文版式说明） | [`nature-2025-pmc11711098.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/items/nature-2025-pmc11711098.json) |
+
+### 本地 / 远程命令行快搜（零依赖）
+
+```bash
+# 本地读取 api/v1/search/（加 --remote 直接走 GitHub Pages HTTPS）
+python -X utf8 scripts/search_figures.py --section hero --discipline ai-comp --pattern pipeline --limit 5
+python -X utf8 scripts/search_figures.py --q "umap" --section results --limit 5 --json
+python -X utf8 scripts/search_figures.py --q "ferroelectric" --limit 5 --remote
+```
 
 ### 单图接口字段结构示例
 
@@ -224,6 +239,7 @@ scale_color_manual(values = palette)
 
 ```bash
 python -X utf8 scripts/build_agent_api.py
+python -X utf8 scripts/build_agent_search.py
 python -X utf8 scripts/validate_gallery.py
 ```
 
@@ -246,6 +262,7 @@ python -m http.server 8080
 python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 32
 python -X utf8 scripts/crawl_result_figures.py --merge --tiers flagship subjournal --max-new 300 --workers 24
 python -X utf8 scripts/build_frontend_bundles.py
+python -X utf8 scripts/build_agent_search.py
 python -X utf8 scripts/sync_readme_stats.py
 python -X utf8 scripts/validate_gallery.py
 ```
@@ -256,12 +273,21 @@ python -X utf8 scripts/validate_gallery.py
 
 ```text
 ├── index.html                  # 画廊主页（双板块切换 / 按色系筛选 / 同文串看灯箱 / 个人参考图板）
+├── agent.html                  # Agent 可交互 / ?format=json 全库快速搜索页
+├── llms.txt                    # AI / LLM 自动发现导航说明书（1 跳/2 跳检索协议与枚举）
 ├── support.html                # 独立赞赏支持与赞助伙伴页面（中英双语）
 ├── README.md / README.en.md    # 中英文项目文档（动态统计区块自动同步）
 ├── api/v1/
-│   ├── index.json              # Agent 轻量精选索引清单
-│   ├── curated.json            # Agent 全量精选数据包
-│   └── items/{id}.json         # 单图完整元数据、角色色板与版式参考接口
+│   ├── manifest.json           # Agent 快搜总清单（schema 1.1，总量/枚举/分片模板）
+│   ├── index.json              # Agent 轻量精选索引清单（v1.0）
+│   ├── curated.json            # Agent 全量精选数据包（v1.0）
+│   ├── items/{id}.json         # 单图完整元数据、角色色板与版式参考接口
+│   └── search/
+│       ├── facets/*.json       # 1 跳分面与交叉分面预排序排行榜
+│       ├── topics.json         # 1 跳热门科研主题与图表元素索引
+│       ├── topics/{slug}.json  # 均衡主图+结果图主题分片（Top 50）
+│       ├── terms/{xx}.json     # 2 字符前缀倒排索引分片（Top 24 doc ID）
+│       └── docs/{cc}.json      # 紧凑文档分块存储（200 docs/块）
 ├── assets/
 │   ├── style.css / app.js      # 样式与高速事件委托交互引擎（content-visibility 优化）
 │   ├── i18n.js                 # 中英文切换词典
@@ -278,7 +304,9 @@ python -X utf8 scripts/validate_gallery.py
 ├── scripts/
 │   ├── crawl_cns_figures.py    # OpenAlex + NCBI E-Utilities + 官方 CDN 主图采集管线
 │   ├── crawl_result_figures.py # 正刊与大子刊 Fig. 2–4 实验结果图与 JATS XML 图注采集管线
-│   ├── build_agent_api.py      # 从 palette_curated 生成 /api/v1/
+│   ├── build_agent_api.py      # 从 palette_curated 生成 /api/v1/（v1.0）
+│   ├── build_agent_search.py   # 构建 /api/v1/search/ 分片、manifest.json 与 llms.txt
+│   ├── search_figures.py       # 零依赖本地 / HTTPS (--remote) Agent 快搜 CLI
 │   ├── build_frontend_bundles.py # 生成 boot.js + hero-index.js + results-index.js 与 6-bit 色系掩码
 │   ├── sync_readme_stats.py    # 从 data/*.json 自动同步中英文 README 徽章与统计表
 │   └── validate_gallery.py     # 主图/结果图完整性、Agent API、包校验与 README 同步校验

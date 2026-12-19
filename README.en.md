@@ -176,13 +176,28 @@ scale_color_manual(values = palette)
 
 ## 🤖 Static Agent API (Beta)
 
-To let scientific-plotting agents, CLI scripts, and external workflows consume visually verified CNS flagship palettes and structural layout references directly without a backend, the site publishes deterministic static JSON endpoints under `/api/v1/` (`schema_version: "1.0"`):
+So users can drop the gallery URL straight into ChatGPT, Claude, Codex, or any scientific-plotting agent with zero backend, zero auth, and CORS-friendly static JSON, the site exposes **`llms.txt` auto-discovery**, **sharded full-library fast search (`schema_version: "1.1"`)**, an **interactive/JSON search page (`agent.html`)**, and **verified flagship palettes (`schema_version: "1.0"`)**:
 
 | Endpoint | Purpose | Live Example |
 |---|---|---|
-| `api/v1/index.json` | Lightweight discovery index (`id`, `journal`, `year`, `discipline`, `figure_type`, `item_api_url`, `primary_colors`) | [`index.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/index.json) |
+| `llms.txt` | **LLM Entry Guide**: 1-hop / 2-hop recipes, valid enum IDs, top 30 topic shortcuts & 10-line Python snippet | [`llms.txt`](https://daydayup-xq.github.io/cns-paper-figure-gallery/llms.txt) |
+| `api/v1/manifest.json` | Machine-readable manifest (live counts, taxonomy, facet URL templates & shard stats, `schema_version: "1.1"`) | [`manifest.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json) |
+| `api/v1/search/facets/*.json` | **1-hop facet shards**: ranked leaderboards by `section × (discipline / pattern / color / family)` and cross-facets (`<100 KB`) | [`hero-disc-ai-comp-pat-pipeline.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/facets/hero-disc-ai-comp-pat-pipeline.json) |
+| `api/v1/search/topics.json` & `topics/{slug}.json` | **1-hop topic & chart-element shards** (`umap`, `crispr`, `perovskite`, `cryo-em`, etc., balanced Hero+Result Top 50) | [`topics.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics.json) |
+| `api/v1/search/terms/{xx}.json` & `docs/{cc}.json` | **2-hop inverted index**: fetch 2-char prefix term shard (up to 24 ranked doc IDs), then load `docs/{doc//200:02d}.json` | [`fe.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/terms/fe.json) |
+| `agent.html?q=...&format=json` | **Interactive / JS-browser search endpoint** supporting `q`, `section`, `discipline`, `pattern`, `color`, `tier`, `limit`, `format=json` | [`agent.html?q=umap&section=results&limit=5`](https://daydayup-xq.github.io/cns-paper-figure-gallery/agent.html?q=umap&section=results&limit=5) |
+| `api/v1/index.json` | Lightweight curated discovery index (v1.0 backward-compatible) | [`index.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/index.json) |
 | `api/v1/curated.json` | Full bundle containing all verified curated records in a single fetch | [`curated.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/curated.json) |
 | `api/v1/items/{id}.json` | Per-figure detail endpoint with paper metadata, HD image URL, semantic color roles, and layout notes | [`nature-2025-pmc11711098.json`](https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/items/nature-2025-pmc11711098.json) |
+
+### Zero-Dependency CLI Lookup (Local or HTTPS)
+
+```bash
+# Query local api/v1/search/ shards (pass --remote to query live GitHub Pages over HTTPS)
+python -X utf8 scripts/search_figures.py --section hero --discipline ai-comp --pattern pipeline --limit 5
+python -X utf8 scripts/search_figures.py --q "umap" --section results --limit 5 --json
+python -X utf8 scripts/search_figures.py --q "ferroelectric" --limit 5 --remote
+```
 
 ### Single-Item Payload Example
 
@@ -224,6 +239,7 @@ To let scientific-plotting agents, CLI scripts, and external workflows consume v
 
 ```bash
 python -X utf8 scripts/build_agent_api.py
+python -X utf8 scripts/build_agent_search.py
 python -X utf8 scripts/validate_gallery.py
 ```
 
@@ -246,6 +262,7 @@ python -m http.server 8080
 python -X utf8 scripts/crawl_cns_figures.py --merge --max-new 500 --workers 32
 python -X utf8 scripts/crawl_result_figures.py --merge --tiers flagship subjournal --max-new 300 --workers 24
 python -X utf8 scripts/build_frontend_bundles.py
+python -X utf8 scripts/build_agent_search.py
 python -X utf8 scripts/sync_readme_stats.py
 python -X utf8 scripts/validate_gallery.py
 ```
@@ -256,12 +273,21 @@ python -X utf8 scripts/validate_gallery.py
 
 ```text
 ├── index.html                  # Main gallery (Dual Section tabs, Color Discovery, Lightbox, Saved Board)
+├── agent.html                  # Interactive / ?format=json fast-search page for JS agents
+├── llms.txt                    # LLM auto-discovery guide (1-hop / 2-hop recipes & enums)
 ├── support.html                # Bilingual standalone support & sponsor partner page
 ├── README.md / README.en.md    # Chinese & English documentation (stats blocks auto-synced)
 ├── api/v1/
-│   ├── index.json              # Lightweight curated Agent discovery index
-│   ├── curated.json            # Full curated Agent dataset bundle
-│   └── items/{id}.json         # Per-figure Agent JSON (metadata, role palette, layout notes)
+│   ├── manifest.json           # Machine-readable fast-search manifest (schema 1.1)
+│   ├── index.json              # Lightweight curated Agent discovery index (v1.0)
+│   ├── curated.json            # Full curated Agent dataset bundle (v1.0)
+│   ├── items/{id}.json         # Per-figure Agent JSON (metadata, role palette, layout notes)
+│   └── search/
+│       ├── facets/*.json       # 1-hop facet & cross-facet leaderboards
+│       ├── topics.json         # 1-hop curated topic & chart-element index
+│       ├── topics/{slug}.json  # Balanced Hero+Result topic shards (Top 50)
+│       ├── terms/{xx}.json     # 2-char prefix inverted index shards (Top 24 doc IDs)
+│       └── docs/{cc}.json      # Compact chunked doc store (200 docs/chunk)
 ├── assets/
 │   ├── style.css / app.js      # Stylesheet & event-delegated fast client engine (content-visibility)
 │   ├── i18n.js                 # Bilingual (ZH / EN) localization dictionary
@@ -278,7 +304,9 @@ python -X utf8 scripts/validate_gallery.py
 ├── scripts/
 │   ├── crawl_cns_figures.py    # OpenAlex + NCBI E-Utilities + official CDN Hero harvesting pipeline
 │   ├── crawl_result_figures.py # Flagship & sub-journal Fig. 2–4 result plates + PMC S3 JATS caption pipeline
-│   ├── build_agent_api.py      # Deterministic generator for /api/v1/
+│   ├── build_agent_api.py      # Deterministic generator for /api/v1/ (v1.0)
+│   ├── build_agent_search.py   # Builds /api/v1/search/ shards, manifest.json & llms.txt
+│   ├── search_figures.py       # Zero-dependency local / HTTPS (--remote) fast-search CLI
 │   ├── build_frontend_bundles.py # Generates boot.js, hero-index.js, results-index.js & 6-bit color masks
 │   ├── sync_readme_stats.py    # Deterministic README badge & table synchronizer from data/*.json
 │   └── validate_gallery.py     # Dual-dataset, bundle, Agent API & README sync validator

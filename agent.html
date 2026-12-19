@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Fast Search · CNS Paper Figure Gallery</title>
+<meta name="description" content="Machine-readable and human-friendly fast search endpoint over 13,000+ Cell, Nature, Science Hero and Experimental Result figures.">
+<link rel="alternate" type="text/plain" href="llms.txt" title="LLM Auto-Discovery Guide">
+<link rel="alternate" type="application/json" href="api/v1/manifest.json" title="Static Agent Search Manifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css?v=20261219a">
+<style>
+  body.json-only { background: var(--bg); margin: 0; padding: 14px; font-family: var(--font-mono); }
+  body.json-only .agent-shell { display: none; }
+  body.json-only #agent-json { margin: 0; max-height: none; font-size: 12px; border: 0; background: transparent; padding: 0; }
+  .agent-shell { max-width: 1280px; margin: 0 auto; padding: 20px 22px 48px; }
+  .agent-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .agent-header h1 { margin: 0; font-size: 1.35rem; }
+  .agent-sub { margin: 4px 0 0; font-size: 0.85rem; color: var(--soft); }
+  .agent-quick-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .agent-form { margin-top: 16px; display: grid; grid-template-columns: 2fr repeat(4, minmax(120px, 1fr)); gap: 10px; align-items: end; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  @media (max-width: 960px) { .agent-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .agent-form { grid-template-columns: 1fr; } }
+  .agent-field { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .agent-field input, .agent-field select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.86rem; }
+  .agent-actions { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .agent-status { font-size: 0.84rem; color: var(--muted); }
+  .agent-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .agent-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .agent-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .agent-card img { width: 100%; height: 180px; object-fit: cover; background: #fff; border-bottom: 1px solid var(--border); }
+  .agent-card-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .agent-card-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 0.72rem; color: var(--soft); }
+  .agent-card-meta b { color: var(--text); }
+  .agent-card-title { margin: 0; font-size: 0.9rem; line-height: 1.38; color: var(--text); }
+  .agent-card-cap { margin: 0; font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+  .agent-swatches { display: flex; gap: 3px; height: 14px; margin-top: 2px; }
+  .agent-swatches span { flex: 1; border-radius: 3px; border: 1px solid rgba(15, 23, 42, 0.12); }
+  .agent-card-links { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.74rem; }
+  .agent-json-wrap { margin-top: 22px; }
+  .agent-json-wrap h2 { font-size: 0.95rem; margin: 0 0 8px; }
+  #agent-json { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.45; overflow: auto; max-height: 460px; white-space: pre-wrap; word-break: break-word; color: var(--text); }
+  .agent-noscript { margin: 20px auto; max-width: 820px; padding: 18px; background: #fff7ed; border: 1px solid #fdba74; border-radius: 12px; color: #7c2d12; font-family: system-ui, sans-serif; }
+</style>
+</head>
+<body>
+
+<noscript>
+  <div class="agent-noscript">
+    <h2>Non-JS Agent Static Endpoints</h2>
+    <p>This interactive page uses JavaScript to query the full packed bundles. For non-JS AI agents and HTTP clients, fetch these tiny static files directly:</p>
+    <ul>
+      <li><a href="llms.txt">llms.txt</a> — LLM discovery guide, enum IDs &amp; 1-hop/2-hop recipes</li>
+      <li><a href="api/v1/manifest.json">api/v1/manifest.json</a> — Machine-readable manifest &amp; URL templates</li>
+      <li><a href="api/v1/search/topics.json">api/v1/search/topics.json</a> — Curated 1-hop topic &amp; chart-element shortcuts</li>
+      <li><a href="api/v1/curated.json">api/v1/curated.json</a> — Verified flagship palettes with semantic roles &amp; layout notes</li>
+    </ul>
+  </div>
+</noscript>
+
+<div class="agent-shell">
+  <header class="agent-header">
+    <div>
+      <h1>🤖 Agent Fast Search · CNS Paper Figure Gallery</h1>
+      <p class="agent-sub" id="agent-subtitle">Search Hero (Fig. 1 / GA) and Experimental Result plates (Fig. 2–4) via URL parameters or structured JSON output.</p>
+    </div>
+    <nav class="agent-quick-links" aria-label="Agent static endpoints">
+      <a class="ghost-btn" href="./index.html">← Gallery</a>
+      <a class="ghost-btn" href="llms.txt" target="_blank" rel="noopener noreferrer">llms.txt ↗</a>
+      <a class="ghost-btn" href="api/v1/manifest.json" target="_blank" rel="noopener noreferrer">manifest.json ↗</a>
+      <a class="ghost-btn" href="api/v1/search/topics.json" target="_blank" rel="noopener noreferrer">topics.json ↗</a>
+      <a class="ghost-btn" href="api/v1/curated.json" target="_blank" rel="noopener noreferrer">curated.json ↗</a>
+    </nav>
+  </header>
+
+  <form class="agent-form" id="agent-form">
+    <label class="agent-field">
+      <span>Query (title / tags / journal / caption / DOI)</span>
+      <input id="f-q" name="q" type="search" placeholder="e.g. umap, ferroelectric, perovskite, crispr">
+    </label>
+    <label class="agent-field">
+      <span>Section</span>
+      <select id="f-section" name="section">
+        <option value="all">all (hero + results)</option>
+        <option value="hero">hero (Fig. 1 / GA)</option>
+        <option value="results">results (Fig. 2–4)</option>
+      </select>
+    </label>
+    <label class="agent-field">
+      <span>Discipline</span>
+      <select id="f-discipline" name="discipline">
+        <option value="">Any</option>
+      </select>
+    </label>
+    <label class="agent-field">
+      <span>Pattern</span>
+      <select id="f-pattern" name="pattern">
+        <option value="">Any</option>
+      </select>
+    </label>
+    <label class="agent-field">
+      <span>Publisher Family</span>
+      <select id="f-family" name="family">
+        <option value="">Any</option>
+        <option value="nature">nature</option>
+        <option value="science">science</option>
+        <option value="cell">cell</option>
+      </select>
+    </label>
+    <label class="agent-field">
+      <span>Tier</span>
+      <select id="f-tier" name="tier">
+        <option value="">Any</option>
+        <option value="flagship">flagship</option>
+        <option value="subjournal">subjournal</option>
+        <option value="oa-series">oa-series</option>
+      </select>
+    </label>
+    <label class="agent-field">
+      <span>Color Family</span>
+      <select id="f-color" name="color">
+        <option value="">Any</option>
+      </select>
+    </label>
+    <label class="agent-field">
+      <span>Year</span>
+      <select id="f-year" name="year">
+        <option value="">Any</option>
+      </select>
+    </label>
+    <label class="agent-field">
+      <span>Limit (1–100)</span>
+      <input id="f-limit" name="limit" type="number" min="1" max="100" value="12">
+    </label>
+    <label class="agent-field" style="flex-direction:row;align-items:center;gap:8px;padding-bottom:8px;">
+      <input id="f-curated" name="curated" type="checkbox" value="1" style="width:auto;">
+      <span>Curated only</span>
+    </label>
+    <button type="submit" class="primary-btn" style="height:36px;">Search</button>
+  </form>
+
+  <div class="agent-actions">
+    <div class="agent-status" id="agent-status">Loading index…</div>
+    <div class="agent-btn-row">
+      <button type="button" class="ghost-btn" id="btn-copy-json">📋 Copy JSON</button>
+      <button type="button" class="ghost-btn" id="btn-copy-prompt">🤖 Copy AI Prompt</button>
+      <a class="ghost-btn" id="btn-open-raw" href="?format=json">Raw JSON View</a>
+    </div>
+  </div>
+
+  <div class="agent-grid" id="agent-grid"></div>
+
+  <section class="agent-json-wrap">
+    <h2>Structured JSON Output (<code>#agent-json</code>)</h2>
+  </section>
+</div>
+
+<pre id="agent-json">{"status":"loading"}</pre>
+
+<script src="assets/boot.js?v=20261219a"></script>
+<script>
+(function () {
+  "use strict";
+
+  const BOOT = window.CNS_BOOT || {};
+  const JOURNALS = BOOT.journals || [];
+  const FAMILIES = BOOT.families || ["cell", "nature", "science"];
+  const TIERS = BOOT.tiers || ["flagship", "subjournal", "oa-series"];
+  const DISCIPLINES = BOOT.disciplines || ["bio-med", "phys-eng", "energy-env", "mat-chem", "ai-comp", "inter-soc"];
+  const HERO_PATS = BOOT.heroPats || ["graphical-abstract", "mechanism", "pipeline", "multipanel", "characterization"];
+  const RESULT_PATS = BOOT.resultPats || ["quantitative-benchmark", "omics-matrix", "imaging-characterization", "structural-molecular", "spatial-system", "mechanism-validation"];
+  const COLOR_FAMILIES = BOOT.colorFamilies || [];
+  const CURATED_RAW = BOOT.curatedItems || [];
+  const CURATED_MAP = new Map(CURATED_RAW.map((c) => [c.id, c]));
+
+  const NATURE_THUMB_PREFIX = "https://media.springernature.com/lw685/springer-static/image/art%3A";
+  const NATURE_FULL_PREFIX = "https://media.springernature.com/full/springer-static/image/art%3A";
+  const CELL_PREFIX = "https://ars.els-cdn.com/content/image/1-s2.0-";
+  const PMC_PREFIX = "https://pmc-oa-opendata.s3.amazonaws.com/";
+  const BASE_URL = "https://daydayup-xq.github.io/cns-paper-figure-gallery";
+  const TIER_RANK = { flagship: 0, subjournal: 1, "oa-series": 2 };
+
+  const params = new URLSearchParams(window.location.search);
+  const rawFormat = (params.get("format") || "").toLowerCase();
+  const isJsonMode = rawFormat === "json";
+  if (isJsonMode) document.body.classList.add("json-only");
+
+  const query = {
+    q: (params.get("q") || "").trim(),
+    section: ["hero", "results", "all"].includes((params.get("section") || "").toLowerCase())
+      ? (params.get("section") || "all").toLowerCase()
+      : "all",
+    discipline: (params.get("discipline") || "").trim(),
+    pattern: (params.get("pattern") || "").trim(),
+    family: (params.get("family") || "").trim(),
+    tier: (params.get("tier") || "").trim(),
+    year: (params.get("year") || "").trim(),
+    color: (params.get("color") || "").trim(),
+    journal: (params.get("journal") || "").trim().toLowerCase(),
+    curated: params.get("curated") === "1" || params.get("curated") === "true",
+    limit: Math.max(1, Math.min(100, parseInt(params.get("limit") || "12", 10) || 12)),
+  };
+
+  function expandImg(compact) {
+    if (!compact) return "";
+    if (compact.startsWith("N:")) return NATURE_THUMB_PREFIX + compact.slice(2);
+    if (compact.startsWith("C:")) return CELL_PREFIX + compact.slice(2);
+    if (compact.startsWith("P:")) return PMC_PREFIX + compact.slice(2);
+    return compact;
+  }
+
+  function deriveHi(thumb) {
+    if (!thumb) return "";
+    if (thumb.startsWith(NATURE_THUMB_PREFIX)) return NATURE_FULL_PREFIX + thumb.slice(NATURE_THUMB_PREFIX.length);
+    if (thumb.startsWith(CELL_PREFIX) && thumb.endsWith(".jpg") && !thumb.endsWith("_lrg.jpg")) {
+      return thumb.slice(0, -4) + "_lrg.jpg";
+    }
+    return thumb;
+  }
+
+  function unpackPalette(hex30) {
+    const s = String(hex30 || "");
+    const out = [];
+    for (let i = 0; i + 6 <= s.length && out.length < 5; i += 6) out.push("#" + s.slice(i, i + 6).toUpperCase());
+    return out;
+  }
+
+  function fmtDate(dn) {
+    const s = String(dn || "");
+    return s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : s;
+  }
+
+  function colorIdsFromMask(mask) {
+    const out = [];
+    for (let i = 0; i < COLOR_FAMILIES.length; i++) {
+      if (mask & COLOR_FAMILIES[i][1]) out.push(COLOR_FAMILIES[i][0]);
+    }
+    return out;
+  }
+
+  function trimCap(text, limit) {
+    const s = String(text || "").replace(/\s+/g, " ").trim();
+    if (s.length <= limit) return s;
+    let cut = s.slice(0, limit - 1);
+    const sp = cut.lastIndexOf(" ");
+    if (sp > limit / 2) cut = cut.slice(0, sp);
+    return cut + "…";
+  }
+
+  function unpackRow(row, sec) {
+    const j = JOURNALS[row[1]] || ["unknown", "Unknown", "Unknown", 0, 0];
+    const isRes = sec === "results";
+    const pats = isRes ? RESULT_PATS : HERO_PATS;
+    const thumb = expandImg(row[13]);
+    const overrideIdx = isRes ? 22 : 20;
+    const hi = row.length > overrideIdx && row[overrideIdx] ? row[overrideIdx] : deriveHi(thumb);
+    const curatedObj = !isRes ? CURATED_MAP.get(row[0]) : null;
+    const isCur = Boolean(curatedObj && curatedObj.palette_curated && curatedObj.palette_curated.status === "verified");
+    const tags = isRes && row[20] ? String(row[20]).split(" ").filter(Boolean) : [];
+    const pal = isCur
+      ? (curatedObj.palette_curated.roles.primary || []).map((c) => String(c).toUpperCase())
+      : unpackPalette(row[16]);
+
+    const item = {
+      id: row[0],
+      sec,
+      fig: row[6] || (isRes ? `Fig. ${row[19] || 2}` : "Fig. 1"),
+      j: j[2] || j[1],
+      jfull: j[1],
+      jslug: j[0],
+      fam: FAMILIES[j[3]] || "nature",
+      tier: TIERS[j[4]] || "flagship",
+      y: row[2],
+      dateNum: row[3] || 0,
+      date: fmtDate(row[3]),
+      disc: DISCIPLINES[row[4]] || "bio-med",
+      pat: pats[row[5]] || pats[0],
+      cites: row[12] || 0,
+      w: row[14] || 0,
+      h: row[15] || 0,
+      colorMask: row[17] || 0,
+      colors: colorIdsFromMask(row[17] || 0),
+      pal,
+      tags,
+      title: row[7] || "",
+      authors: row[8] || "",
+      cap: trimCap(row[18] || "", 160),
+      capRaw: String(row[18] || "").toLowerCase(),
+      img: thumb,
+      hd: hi,
+      doi: row[9] || "",
+      page: `${BASE_URL}/#fig=${encodeURIComponent(row[0])}`,
+      curated: isCur,
+    };
+    if (isCur) {
+      item.item_api = `${BASE_URL}/api/v1/items/${encodeURIComponent(row[0])}.json`;
+      item.roles = curatedObj.palette_curated.roles;
+      item.layout_notes = curatedObj.palette_curated.layout_notes || "";
+    }
+    return item;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function populateForm() {
+    if (isJsonMode) return;
+    document.getElementById("f-q").value = query.q;
+    document.getElementById("f-section").value = query.section;
+    document.getElementById("f-family").value = query.family;
+    document.getElementById("f-tier").value = query.tier;
+    document.getElementById("f-limit").value = String(query.limit);
+    document.getElementById("f-curated").checked = query.curated;
+
+    const discSel = document.getElementById("f-discipline");
+    DISCIPLINES.forEach((d) => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      discSel.appendChild(opt);
+    });
+    discSel.value = query.discipline;
+
+    const patSel = document.getElementById("f-pattern");
+    Array.from(new Set(HERO_PATS.concat(RESULT_PATS))).forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p;
+      opt.textContent = p;
+      patSel.appendChild(opt);
+    });
+    patSel.value = query.pattern;
+
+    const colSel = document.getElementById("f-color");
+    COLOR_FAMILIES.forEach((cf) => {
+      const opt = document.createElement("option");
+      opt.value = cf[0];
+      opt.textContent = `${cf[0]} (${cf[4]})`;
+      colSel.appendChild(opt);
+    });
+    colSel.value = query.color;
+
+    const yrSel = document.getElementById("f-year");
+    const yrs = ((BOOT.meta && BOOT.meta.hero_years) || [2026, 2025, 2024]).map(String);
+    yrs.forEach((y) => {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      yrSel.appendChild(opt);
+    });
+    yrSel.value = query.year;
+
+    const rawParams = new URLSearchParams(window.location.search);
+    rawParams.set("format", "json");
+    document.getElementById("btn-open-raw").href = `?${rawParams.toString()}`;
+  }
+
+  function scoreItem(item, tokens, activeColorMask) {
+    if (query.discipline && item.disc !== query.discipline) return -1;
+    if (query.pattern && item.pat !== query.pattern) return -1;
+    if (query.family && item.fam !== query.family) return -1;
+    if (query.tier && item.tier !== query.tier) return -1;
+    if (query.year && String(item.y) !== query.year) return -1;
+    if (activeColorMask && !(item.colorMask & activeColorMask)) return -1;
+    if (query.curated && !item.curated) return -1;
+    if (query.journal) {
+      if (
+        item.jslug.toLowerCase() !== query.journal &&
+        item.j.toLowerCase() !== query.journal &&
+        item.jfull.toLowerCase() !== query.journal
+      ) return -1;
+    }
+
+    let score = 0;
+    if (tokens.length) {
+      const titleL = item.title.toLowerCase();
+      const tagsL = item.tags.join(" ").toLowerCase();
+      const journalL = `${item.j} ${item.jfull} ${item.jslug}`.toLowerCase();
+      const miscL = `${item.capRaw} ${item.doi} ${item.authors}`.toLowerCase();
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        let matched = false;
+        if (titleL.includes(tok)) { score += 4; matched = true; }
+        if (tagsL.includes(tok)) { score += 3; matched = true; }
+        if (journalL.includes(tok)) { score += 2; matched = true; }
+        if (miscL.includes(tok)) { score += 1; matched = true; }
+        if (!matched) return -1;
+      }
+    }
+
+    if (item.curated) score += 6;
+    if (item.tier === "flagship") score += 3;
+    else if (item.tier === "subjournal") score += 1.5;
+    if (item.y >= 2026) score += 1.0;
+    else if (item.y === 2025) score += 0.5;
+    if (item.cap) score += 0.4;
+    score += Math.log10((item.cites || 0) + 1) * 0.5;
+    return score;
+  }
+
+  function toPublicHit(item) {
+    const out = {
+      id: item.id,
+      sec: item.sec,
+      fig: item.fig,
+      j: item.j,
+      jslug: item.jslug,
+      fam: item.fam,
+      tier: item.tier,
+      y: item.y,
+      date: item.date,
+      disc: item.disc,
+      pat: item.pat,
+      cites: item.cites,
+      w: item.w,
+      h: item.h,
+      colors: item.colors,
+      pal: item.pal,
+      tags: item.tags,
+      title: item.title,
+      cap: item.cap,
+      img: item.img,
+      hd: item.hd,
+      doi: item.doi,
+      page: item.page,
+      curated: item.curated,
+    };
+    if (item.curated) {
+      out.item_api = item.item_api;
+      out.roles = item.roles;
+      out.layout_notes = item.layout_notes;
+    }
+    return out;
+  }
+
+  const bundles = { hero: null, results: null };
+  const needed = query.section === "all" ? ["hero", "results"] : [query.section];
+  let lastPayload = null;
+
+  function runSearch() {
+    const tokens = query.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const cf = COLOR_FAMILIES.find((c) => c[0] === query.color);
+    const colorMask = cf ? cf[1] : 0;
+
+    const scored = [];
+    needed.forEach((sec) => {
+      const list = bundles[sec] || [];
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        const sc = scoreItem(it, tokens, colorMask);
+        if (sc >= 0) scored.push({ it, sc });
+      }
+    });
+
+    scored.sort((a, b) => {
+      if (tokens.length && b.sc !== a.sc) return b.sc - a.sc;
+      return (
+        (a.it.curated ? 0 : 1) - (b.it.curated ? 0 : 1) ||
+        (TIER_RANK[a.it.tier] ?? 9) - (TIER_RANK[b.it.tier] ?? 9) ||
+        (a.it.cap ? 0 : 1) - (b.it.cap ? 0 : 1) ||
+        (b.it.dateNum - a.it.dateNum) ||
+        (b.it.cites - a.it.cites) ||
+        a.it.id.localeCompare(b.it.id)
+      );
+    });
+
+    const returned = scored.slice(0, query.limit).map((x) => toPublicHit(x.it));
+    lastPayload = {
+      schema_version: "1.1",
+      updated_at: (BOOT.meta && BOOT.meta.updated_at) || "",
+      mode: "agent-html",
+      query: {
+        q: query.q,
+        section: query.section,
+        discipline: query.discipline || null,
+        pattern: query.pattern || null,
+        family: query.family || null,
+        tier: query.tier || null,
+        year: query.year || null,
+        color: query.color || null,
+        journal: query.journal || null,
+        curated: query.curated,
+        limit: query.limit,
+      },
+      total_matches: scored.length,
+      returned: returned.length,
+      items: returned,
+    };
+
+    const jsonEl = document.getElementById("agent-json");
+    jsonEl.textContent = JSON.stringify(lastPayload, null, 2);
+
+    if (isJsonMode) return;
+
+    document.getElementById("agent-status").textContent =
+      `Matched ${scored.length.toLocaleString()} figure(s) · showing top ${returned.length} (sections: ${needed.join(" + ")})`;
+
+    const grid = document.getElementById("agent-grid");
+    grid.innerHTML = "";
+    returned.forEach((h) => {
+      const card = document.createElement("article");
+      card.className = "agent-card";
+      const sw = (h.pal || []).map((c) => `<span style="background:${c}" title="${c}"></span>`).join("");
+      card.innerHTML = `
+        <img src="${escapeHtml(h.img)}" alt="${escapeHtml(h.title)}" loading="lazy" referrerpolicy="no-referrer">
+        <div class="agent-card-body">
+          <div class="agent-card-meta">
+            <b>${escapeHtml(h.j)}</b>
+            <span>${escapeHtml(h.date || String(h.y))}</span>
+            <span>${escapeHtml(h.fig)}</span>
+            <span>${escapeHtml(h.sec)}</span>
+            ${h.curated ? `<span class="curated-badge">✨ curated</span>` : ""}
+          </div>
+          <h3 class="agent-card-title">${escapeHtml(h.title)}</h3>
+          ${h.cap ? `<p class="agent-card-cap">${escapeHtml(h.cap)}</p>` : ""}
+          <div class="agent-swatches">${sw}</div>
+          <div class="agent-card-links">
+            <a class="mini-btn" href="${escapeHtml(h.hd)}" target="_blank" rel="noopener noreferrer">HD Image ↗</a>
+            <a class="mini-btn" href="${escapeHtml(h.page)}" target="_blank" rel="noopener noreferrer">Gallery ↗</a>
+            ${h.doi ? `<a class="mini-btn" href="https://doi.org/${encodeURIComponent(h.doi)}" target="_blank" rel="noopener noreferrer">DOI ↗</a>` : ""}
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function buildPromptText() {
+    if (!lastPayload || !lastPayload.items.length) return `Fetch ${BASE_URL}/llms.txt to search CNS Paper Figure Gallery.`;
+    const lines = [
+      `Use these ${lastPayload.items.length} CNS Paper Figure Gallery references (query: "${query.q || "default"}", section: ${query.section}) for scientific figure layout and palette design:`,
+      ...lastPayload.items.slice(0, 8).map(
+        (h, i) => `${i + 1}. ${h.j} (${h.date || h.y}, ${h.fig}, ${h.pat}) | palette=${JSON.stringify(h.pal)} | ${h.hd}`
+      ),
+      `Full API manifest: ${BASE_URL}/api/v1/manifest.json`,
+    ];
+    return lines.join("\n");
+  }
+
+  function copyStr(txt, btn, okLabel) {
+    const done = () => {
+      const prev = btn.textContent;
+      btn.textContent = okLabel;
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      done();
+    }
+  }
+
+  populateForm();
+  if (!isJsonMode) {
+    document.getElementById("btn-copy-json").addEventListener("click", (e) => {
+      copyStr(document.getElementById("agent-json").textContent, e.currentTarget, "✓ Copied JSON");
+    });
+    document.getElementById("btn-copy-prompt").addEventListener("click", (e) => {
+      copyStr(buildPromptText(), e.currentTarget, "✓ Copied Prompt");
+    });
+  }
+
+  window.__cnsOnBundle = function (bundleSec) {
+    const raw = bundleSec === "hero" ? window.CNS_HERO_ROWS : window.CNS_RESULT_ROWS;
+    bundles[bundleSec] = Array.isArray(raw) ? raw.map((r) => unpackRow(r, bundleSec)) : [];
+    if (bundleSec === "hero") window.CNS_HERO_ROWS = null;
+    else window.CNS_RESULT_ROWS = null;
+    if (needed.every((s) => Array.isArray(bundles[s]))) runSearch();
+  };
+
+  needed.forEach((sec) => {
+    const scr = document.createElement("script");
+    const file = sec === "hero" ? "assets/hero-index.js" : "assets/results-index.js";
+    scr.src = `${file}?v=${encodeURIComponent(BOOT.v || "20261219a")}`;
+    scr.async = true;
+    document.body.appendChild(scr);
+  });
+})();
+</script>
+</body>
+</html>
