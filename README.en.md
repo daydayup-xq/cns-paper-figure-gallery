@@ -5,7 +5,7 @@
 <img src="docs/banner.png" alt="CNS Paper Figure Gallery Banner" width="920">
 
 # 🎨 CNS Paper Figure Gallery
-### Figure 1 & Graphical Abstract inspiration from Cell, Nature, and Science journals · All Disciplines · Monthly Updated
+### Figure 1 / GA & Experimental Result Plates from Cell, Nature, and Science · All Disciplines · Drop-URL AI Search · Monthly Updated
 
 ### 💖 Sponsorship and resource support
 
@@ -32,10 +32,11 @@ Individuals and organizations are welcome to support ongoing figure curation, au
 
 <p align="center">🌐 <a href="README.md">简体中文</a> · <strong>English</strong></p>
 
-Before drawing your paper's Figure 1, see how Cell, Nature, and Science compose and color theirs.  
-A searchable, multi-dimensional Figure 1 & Graphical Abstract gallery with extracted 5-color palettes. Pure static, zero build, works offline.
+Before drawing your paper's Figure 1 or experimental result plates, see how Cell, Nature, and Science compose and color theirs.  
+Covers both Hero Figures (`Fig. 1 / GA`) and Experimental Result Plates (`Fig. 2–4`), with multi-dimensional filtering, extracted 5-color palettes, and **drop-the-URL AI figure search**. Pure static, zero build, works offline.
 
 [🌐 Live Gallery](https://daydayup-xq.github.io/cns-paper-figure-gallery/) ·
+[🤖 Drop URL to AI](#-drop-the-url-to-any-ai-to-find-cns-reference-figures) ·
 [🎨 Color Palettes](#-scientific-color-palettes) ·
 [🤖 Static Agent API](#-static-agent-api-beta) ·
 [📊 Dataset Scale](#-dataset-scale) ·
@@ -85,7 +86,31 @@ Thanks to our sponsor partner supporting scientific writing and figure creation 
 - **Same-Paper Multi-Figure Lightbox & AI Plot Export**: Inspect high-res figures with `🔍 1:1` zoom, switch across `[Fig. 1] [Fig. 2] [Fig. 3] [Fig. 4]` of the same paper inside the Lightbox, and copy ready-to-run **Python (`matplotlib/seaborn`) / R (`ggplot2`) / CSS**, **`🤖 AI Plot Prompt`**, or **BibTeX** in one click.
 - **Saved Reference Board (`★ Saved Board`)**: Bookmark plates into `localStorage`, generate shareable `?saved=...` board links for colleagues, or export a multi-figure AI reference brief.
 - **Bilingual (中 / EN), Themes & Shareable URLs**: Instant Chinese/English toggle, Light/Dark modes, and live URL query sync (e.g., `?section=results&family=nature&pattern=omics-matrix`).
+- **Drop-URL AI Fast Search**: Ships with `llms.txt` auto-discovery, `manifest.json`, 1-hop facet/topic shards (`<100 KB`), a 2-hop inverted index over the full library, and `agent.html?q=...&format=json`, so pasting the gallery URL into any AI assistant retrieves exact CNS reference plates and HEX palettes in 1–2 hops.
 - **Official Publisher & PMC CDNs**: Full coverage of *Nature* flagship research articles alongside Open Access coverage across *Cell*, *Science*, and sub-journals; all figures link directly to Elsevier, Springer Nature, and AWS Open Data `pmc-oa-opendata` CDNs with complete DOI, PMCID, and source attribution.
+
+---
+
+## 🤖 Drop the URL to Any AI to Find CNS Reference Figures
+
+You don't need to memorize API endpoints — **simply paste the homepage URL into ChatGPT, Claude, Codex, Kimi, or DeepSeek and describe the figure you want**:
+
+- **Default homepage URL (recommended)**: `https://daydayup-xq.github.io/cns-paper-figure-gallery/`  
+  The homepage embeds `llms.txt`, `manifest.json`, JSON-LD `SearchAction`, and `<noscript>` discovery links so AI fetchers automatically route to tiny `<100 KB` JSON shards instead of loading multi-MB frontend bundles.
+- **Direct 1-step URLs** (for agents fetching raw text/JSON or driving a JS browser):
+  - LLM entry guide (no JS required): `https://daydayup-xq.github.io/cns-paper-figure-gallery/llms.txt`
+  - JS-browser JSON search endpoint: `https://daydayup-xq.github.io/cns-paper-figure-gallery/agent.html?q=umap&format=json`
+
+### Copy-Paste Prompt Examples
+
+1. **Find Hero `Fig. 1` architecture / pipeline references**:
+   > Using `https://daydayup-xq.github.io/cns-paper-figure-gallery/`, find 5 *Nature* or *Science* flagship `Fig. 1` pipeline/architecture plates in `ai-comp`. Return high-res image URLs, extracted HEX palettes, and layout takeaways.
+2. **Find `Fig. 2–4` experimental result plates (e.g. UMAP / heatmaps / batteries / perovskites)**:
+   > Using `https://daydayup-xq.github.io/cns-paper-figure-gallery/`, find 5 experimental result plates (`results`) featuring `UMAP` or heatmaps, plus perovskite solar/battery references, ranked by flagship tier and latest date.
+3. **Filter by discipline + color family and generate plotting code**:
+   > Pick a `mat-chem` reference in the `blue-teal` color family from `https://daydayup-xq.github.io/cns-paper-figure-gallery/`, explain its panel hierarchy, and write ready-to-run `matplotlib` / `ggplot2` plotting code matching its palette.
+
+> Looking for shard templates, enum IDs, or the zero-dependency CLI (`scripts/search_figures.py`)? See [Full Static Agent API & CLI Reference ↓](#-static-agent-api-beta).
 
 ---
 

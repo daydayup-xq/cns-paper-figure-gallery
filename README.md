@@ -5,7 +5,7 @@
 <img src="docs/banner.png" alt="CNS 顶刊论文主图灵感画廊横幅" width="920">
 
 # 🎨 CNS 顶刊论文主图灵感画廊
-### Cell · Nature · Science 正刊与子刊论文主图灵感画廊 · 全学科 · 持续月更
+### Cell · Nature · Science 正刊与子刊论文主图与实验结果图画廊 · 全学科 · 发网址即可让 AI 找对标图 · 持续月更
 
 ### 💖 寻求赞助与资源支持
 
@@ -32,10 +32,11 @@
 
 <p align="center">🌐 <strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-画论文主图前，先看 Cell、Nature、Science 怎么排版与配色。  
-一个可搜索、可多维筛选、可一键提取实测色卡的 Figure 1 / Graphical Abstract 画廊。纯静态、零构建、可离线打开。
+画论文主图和实验结果图前，先看 Cell、Nature、Science 怎么排版与配色。  
+覆盖主图（`Fig. 1 / GA`）与实验结果大图（`Fig. 2–4`），支持多维筛选、色卡直取，并可**直接把网址发给 AI 检索对标图**。纯静态、零构建、可离线打开。
 
 [🌐 在线画廊](https://daydayup-xq.github.io/cns-paper-figure-gallery/) ·
+[🤖 发给 AI 找对标图](#-发个网址让-ai-帮你找-cns-对标图) ·
 [🎨 实测色卡提取](#-实测色卡提取) ·
 [🤖 Agent 静态接口](#-agent-静态接口beta) ·
 [📊 收录规模](#-收录规模) ·
@@ -85,7 +86,31 @@
 - **全景多视图展示**：自由切换 **`瀑布流`**、**`等高`** 与高密度 **`紧凑图墙`** 三种视图，默认按 **正刊优先 + 最新日期** 排序，也支持按高引用、标题与随机排序。
 - **无遮挡期刊化卡片 & 个人参考图板**：卡片顶部以彩色边栏区分体系并支持点击 **`☆` 收藏进个人参考图板**（支持一键生成 `?saved=...` 分享链接与 AI 参考打包）；底部提供连续 5 色实测色条与一键复制 `Py` 列表。
 - **灯箱同篇论文串看 & AI 复刻 Prompt**：点击进入 1:1 高清放大与官方高分辨率原图（`highres`），可在同一灯箱内直接横向切换 **本篇论文的 Fig. 1 / Fig. 2 / Fig. 3 / Fig. 4**，并一键导出可直接运行的 **Python (`matplotlib/seaborn`) / R (`ggplot2`) / CSS** 代码、`🤖 AI 复刻 Prompt` 与 `BibTeX`。
+- **发网址即搜：AI 原生快搜索引**：内置 `llms.txt` 自动发现引导、`manifest.json`、1 跳分面/主题分片（`<100 KB`）、2 跳全库倒排索引与 `agent.html?q=...&format=json` 搜索页，直接把网站链接丢给 AI 即可快速命中顶刊对标图与实测配色。
 - **官方 CDN 直链收录**：*Nature* 正刊全量收录近年研究论文主图与结果图，其余三大期刊与子刊按 Open Access 协议收录；所有图片均直接引用 Elsevier、Springer Nature 与 NCBI PMC Open Data (`pmc-oa-opendata`) 官方图床，保留完整 DOI 与来源归属。
+
+---
+
+## 🤖 发个网址，让 AI 帮你找 CNS 对标图
+
+日常使用时不需要手动翻接口文档——**直接把画廊首页网址粘贴给 ChatGPT、Claude、Codex、Kimi 或 DeepSeek，再描述你的需求即可**：
+
+- **通用默认入口（推荐）**：`https://daydayup-xq.github.io/cns-paper-figure-gallery/`  
+  首页已内置 `llms.txt`、`manifest.json`、JSON-LD `SearchAction` 与 `<noscript>` 引导，AI 读取首页后会自动路由到 `<100 KB` 的轻量静态分片，避免拉取数 MB 的前端全量数据。
+- **更省一步的直达入口**（适用于支持直接抓取文本/JSON 或自带浏览器的 Agent）：
+  - 文本/通用 LLM 首读指南：`https://daydayup-xq.github.io/cns-paper-figure-gallery/llms.txt`
+  - 浏览器/JS Agent JSON 搜索：`https://daydayup-xq.github.io/cns-paper-figure-gallery/agent.html?q=关键词&format=json`
+
+### 可直接复制的提问示例
+
+1. **找论文主图 `Fig. 1` 架构 / 流程图对标**：
+   > 去 `https://daydayup-xq.github.io/cns-paper-figure-gallery/` 帮我找 5 张 AI 与计算科学方向的 *Nature* / *Science* 正刊 `Fig. 1` 架构流程图（`pipeline`），给出高清原图链接、实测 HEX 色卡和排版特点。
+2. **找实验结果大图 `Fig. 2–4`（如 UMAP / 热图 / 电池 / 钙钛矿）**：
+   > 去 `https://daydayup-xq.github.io/cns-paper-figure-gallery/` 帮我找 5 张实验结果图（`results`）里含 `UMAP` 或热图的顶刊大图，以及钙钛矿电池相关参考图，按正刊优先和最新日期整理链接与色板。
+3. **按学科 + 色系筛选并直接生成绘图代码**：
+   > 参考 `https://daydayup-xq.github.io/cns-paper-figure-gallery/` 中材料化学方向（`mat-chem`）、蓝青色系（`blue-teal`）的顶刊参考图配色与布局，帮我写一段可直接运行的 `matplotlib` / `ggplot2` 绘图代码。
+
+> 需要查看全部接口字段、1 跳/2 跳分片规则与命令行客户端 `scripts/search_figures.py`，请跳转 [完整静态 Agent 接口文档与命令行工具 ↓](#-agent-静态接口beta)。
 
 ---
 

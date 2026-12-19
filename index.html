@@ -199,6 +199,22 @@
 
 <!-- Full-Width Gallery Canvas -->
 <main class="container">
+  <noscript>
+    <section class="agent-noscript" style="max-width:960px;margin:24px auto;padding:20px 24px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
+      <h2 style="margin:0 0 8px;font-size:1.2rem;">CNS Paper Figure Gallery — AI Agent &amp; Non-JS Fast Search Guide</h2>
+      <p style="margin:0 0 10px;">Indexes <strong>Hero Figures (Fig. 1 / GA)</strong> and <strong>Experimental Result Plates (Fig. 2–4)</strong> across <strong>68 Cell, Nature, and Science flagship and specialty sub-journals</strong> (2024–2026). Do <em>not</em> fetch the multi-MB frontend JS bundles; use these tiny static JSON endpoints instead:</p>
+      <ul style="margin:0 0 12px;padding-left:20px;">
+        <li><a href="llms.txt">llms.txt</a> — LLM entry guide, enum IDs, top 30 topic shortcuts &amp; 10-line Python snippet</li>
+        <li><a href="api/v1/manifest.json">api/v1/manifest.json</a> — Machine-readable manifest (live counts, taxonomy, facet URL templates)</li>
+        <li><a href="api/v1/search/topics.json">api/v1/search/topics.json</a> — 1-hop curated topic &amp; chart-element index (<code>umap</code>, <code>crispr</code>, <code>perovskite</code>, <code>cryo-em</code>, etc.)</li>
+        <li><a href="api/v1/curated.json">api/v1/curated.json</a> — Verified flagship palettes with semantic color roles &amp; layout notes</li>
+        <li><a href="agent.html?q=umap&amp;section=all&amp;limit=10&amp;format=json">agent.html?q=umap&amp;section=all&amp;limit=10&amp;format=json</a> — JS-capable browser search endpoint returning JSON</li>
+      </ul>
+      <p style="margin:0 0 6px;"><strong>1-hop facet shards</strong> (top 40–80 ranked hits, &lt;100 KB each): <code>api/v1/search/facets/{section}-disc-{discipline}.json</code>, <code>{section}-pat-{pattern}.json</code>, <code>{section}-color-{color}.json</code>, <code>{section}-fam-{family}.json</code>, <code>{section}-disc-{discipline}-pat-{pattern}.json</code>.</p>
+      <p style="margin:0 0 6px;"><strong>2-hop arbitrary keyword search</strong>: fetch <code>api/v1/search/terms/{prefix2}.json</code> for up to 24 ranked integer <code>doc</code> IDs, then fetch <code>api/v1/search/docs/{chunk:02d}.json</code> where <code>chunk = doc // 200</code>.</p>
+      <p style="margin:0;font-size:0.9rem;color:#334155;"><strong>Valid enums</strong> — <code>section</code>: <code>hero</code>, <code>results</code> · <code>family</code>: <code>nature</code>, <code>science</code>, <code>cell</code> · <code>tier</code>: <code>flagship</code>, <code>subjournal</code>, <code>oa-series</code> · <code>discipline</code>: <code>bio-med</code>, <code>mat-chem</code>, <code>energy-env</code>, <code>phys-eng</code>, <code>ai-comp</code>, <code>inter-soc</code> · <code>hero pattern</code>: <code>graphical-abstract</code>, <code>mechanism</code>, <code>pipeline</code>, <code>multipanel</code>, <code>characterization</code> · <code>result pattern</code>: <code>quantitative-benchmark</code>, <code>omics-matrix</code>, <code>imaging-characterization</code>, <code>structural-molecular</code>, <code>spatial-system</code>, <code>mechanism-validation</code> · <code>color</code>: <code>blue-teal</code>, <code>red-coral</code>, <code>green-emerald</code>, <code>purple-violet</code>, <code>amber-gold</code>, <code>neutral-contrast</code>.</p>
+    </section>
+  </noscript>
   <div id="gallery" class="masonry" aria-live="polite"></div>
   <div id="sentinel" class="sentinel" hidden>
     <span class="spinner"></span>
