@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://ars.els-cdn.com" crossorigin>
 <link rel="preconnect" href="https://pmc-oa-opendata.s3.amazonaws.com" crossorigin>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261219a">
+<link rel="stylesheet" href="assets/style.css?v=20261221m">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"CNS Paper Figure Gallery","url":"https://daydayup-xq.github.io/cns-paper-figure-gallery/","potentialAction":{"@type":"SearchAction","target":"https://daydayup-xq.github.io/cns-paper-figure-gallery/agent.html?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"Dataset","name":"CNS Paper Figure Gallery Dataset","description":"Cell, Nature, Science Hero (Fig. 1 / GA) and Experimental Result (Fig. 2-4) figure metadata, visual paradigms, and extracted color palettes.","url":"https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json","distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json"},{"@type":"DataDownload","encodingFormat":"text/plain","contentUrl":"https://daydayup-xq.github.io/cns-paper-figure-gallery/llms.txt"}]}]}
 </script>
@@ -35,6 +35,9 @@
       <div class="brand-text">
         <div class="brand-title-row">
           <h1>CNS Paper Figure Gallery</h1>
+          <button type="button" class="mobile-only mobile-menu" id="mobile-menu" aria-expanded="false" aria-controls="gallery-tools" aria-label="Menu">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
           <span class="oa-pill" data-i18n="header.coveragePill">CNS 正刊全量 + OA · 月更</span>
           <a class="repo-star-link" href="https://github.com/daydayup-xq/cns-paper-figure-gallery" target="_blank" rel="noopener noreferrer" data-i18n="repo.star">觉得有用？欢迎点 Star ⭐</a>
         </div>
@@ -46,7 +49,7 @@
       </div>
     </div>
 
-    <div class="hero-right">
+    <div class="hero-right" id="gallery-tools">
       <div class="topbar-actions">
         <button id="palette-studio-btn" class="action-btn accent-btn" type="button" data-i18n="btn.paletteStudio">✨ 精选色系 · Agent</button>
         <button id="saved-board-btn" class="action-btn saved-nav-btn" type="button" aria-haspopup="dialog" aria-controls="saved-modal">
@@ -93,11 +96,13 @@
         <button type="button" class="section-tab active" role="tab" aria-selected="true" data-section="hero">
           <span class="sec-icon" aria-hidden="true">📐</span>
           <span data-i18n="section.hero">论文主图 (Fig. 1 / GA)</span>
+          <span class="mobile-only" data-i18n="mobile.hero">论文主图</span>
           <span class="sec-cnt" id="sec-cnt-hero">0</span>
         </button>
         <button type="button" class="section-tab" role="tab" aria-selected="false" data-section="results">
           <span class="sec-icon" aria-hidden="true">📊</span>
           <span data-i18n="section.results">实验结果图 (Fig. 2–6)</span>
+          <span class="mobile-only" data-i18n="mobile.results">实验结果图</span>
           <span class="sec-cnt" id="sec-cnt-results">0</span>
         </button>
       </div>
@@ -114,6 +119,10 @@
         <button id="clear-search" class="clear-btn" title="Clear" hidden>×</button>
       </div>
 
+      <button type="button" id="mobile-filters" class="mobile-only" aria-haspopup="dialog" aria-controls="filter-sheet">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg>
+        <span data-i18n="mobile.filters">筛选</span>
+      </button>
       <select id="journal-filter" class="select-ctrl journal-select" aria-label="Journal filter">
         <option value="all">全部期刊 / All Journals</option>
       </select>
@@ -196,6 +205,17 @@
     </div>
   </div>
 </div>
+
+<dialog id="filter-sheet" aria-labelledby="filter-sheet-title">
+  <div class="sheet-header">
+    <strong id="filter-sheet-title" data-i18n="mobile.options">筛选与排序</strong>
+    <button type="button" id="sheet-close" aria-label="Close">×</button>
+  </div>
+  <div class="sheet-body"></div>
+  <div class="sheet-footer">
+    <button type="button" id="show-figures" data-i18n="mobile.show">查看图片</button>
+  </div>
+</dialog>
 
 <!-- Full-Width Gallery Canvas -->
 <main class="container">
@@ -420,8 +440,8 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="assets/i18n.js?v=20261219a"></script>
+<script src="assets/i18n.js?v=20261221m"></script>
 <script src="assets/boot.js?v=20261219a"></script>
-<script src="assets/app.js?v=20261219a"></script>
+<script src="assets/app.js?v=20261221m"></script>
 </body>
 </html>

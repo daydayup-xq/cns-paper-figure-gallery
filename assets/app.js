@@ -349,6 +349,46 @@
     return sec === "results" ? t(`rpat.${patKey}`) : t(`pat.${patKey}`);
   }
 
+  const compactScreen = window.matchMedia("(max-width: 960px), (max-height: 540px)");
+  const sheet = document.getElementById("filter-sheet");
+  const mobileFilters = document.getElementById("mobile-filters");
+  const menu = document.getElementById("mobile-menu");
+  const header = document.querySelector(".hero-header");
+  const toolbar = document.getElementById("top-filter-console");
+
+  function setMenu(open) {
+    header.classList.toggle("menu-open", open);
+    menu.setAttribute("aria-expanded", String(open));
+  }
+
+  // Keep one set of filters, including their event handlers and selected values.
+  const mobileSlots = [
+    [els.journalFilter, ".sheet-body"],
+    [document.querySelector(".controls-right"), ".sheet-body"],
+    [els.shuffleBtn, ".sheet-body"],
+    [document.getElementById("topic-row"), ".sheet-body"],
+    [els.filterMatrix, ".sheet-body"],
+    [document.querySelector(".controls-meta"), ".sheet-footer"],
+    [els.lbZoom, ".lightbox-dialog"],
+  ].map(([control, target]) => {
+    const anchor = document.createComment("desktop position");
+    control.before(anchor);
+    return { control, anchor, target: document.querySelector(target) };
+  });
+
+  function syncViewport() {
+    const mobile = compactScreen.matches;
+    setMenu(false);
+    if (sheet.hasAttribute("open")) closeSheet();
+    for (const { control, anchor, target } of mobileSlots) {
+      if (mobile) target.append(control);
+      else anchor.after(control);
+    }
+    els.search.placeholder = t(mobile ? "mobile.search" : "search.ph");
+    applyFiltersCollapseState();
+    setImageZoom(false);
+  }
+
   function hasActiveFilters() {
     return (
       state.family !== "all" ||
@@ -579,7 +619,7 @@
 
   function applyFiltersCollapseState() {
     if (!els.filterMatrix || !els.toggleFiltersBtn) return;
-    els.filterMatrix.hidden = state.filtersCollapsed;
+    els.filterMatrix.hidden = !compactScreen.matches && state.filtersCollapsed;
     els.toggleFiltersBtn.setAttribute("aria-expanded", String(!state.filtersCollapsed));
     els.toggleFiltersBtn.textContent = state.filtersCollapsed
       ? t("btn.expandFilters")
@@ -631,6 +671,7 @@
     document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
       el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
     });
+    if (compactScreen.matches) els.search.placeholder = t("mobile.search");
     applyLayout();
     applyFiltersCollapseState();
     syncSectionUi();
@@ -1094,6 +1135,7 @@
     state.renderedCount = 0;
 
     els.resetTop.hidden = !activeFilters;
+    mobileFilters.classList.toggle("active", activeFilters);
     els.clearSearch.hidden = !state.q;
 
     if (ds.loadedFull) {
@@ -1112,8 +1154,12 @@
     syncQuickPillsAndTopics();
     syncQueryParams();
 
-    if (!preserveScroll && window.scrollY > 360) {
-      window.scrollTo({ top: 0, behavior: "auto" });
+    if (!preserveScroll && !sheet.open) {
+      if (compactScreen.matches && toolbar.getBoundingClientRect().top <= 0) {
+        window.scrollTo(0, header.offsetHeight);
+      } else if (!compactScreen.matches && window.scrollY > 360) {
+        window.scrollTo(0, 0);
+      }
     }
 
     resetGalleryContainer();
@@ -1184,7 +1230,7 @@
         .join("");
     }
 
-    const eagerAttrs = idx < 8 ? `loading="eager" fetchpriority="high"` : `loading="lazy"`;
+    const eagerAttrs = idx < (compactScreen.matches ? 2 : 8) ? `loading="eager" fetchpriority="high"` : `loading="lazy"`;
 
     card.innerHTML = `
       <div class="card-header-bar">
@@ -1340,12 +1386,20 @@
     els.lbPaperFigs.hidden = false;
   }
 
+  function setImageZoom(zoomed) {
+    els.lbImgWrap.classList.toggle("zoomed", zoomed);
+    els.lbImgWrap.scrollTop = els.lbImgWrap.scrollLeft = 0;
+    els.lbZoom.setAttribute("aria-pressed", String(zoomed));
+    els.lbZoom.textContent = compactScreen.matches ? t(zoomed ? "mobile.fit" : "mobile.zoom") : "🔍 1:1";
+  }
+
   function showFigureInLightbox(fig, idx) {
     if (!fig) return;
     state.lbIndex = typeof idx === "number" ? idx : -1;
     state.lbActiveFig = fig;
 
-    els.lbImgWrap.classList.remove("zoomed");
+    setImageZoom(false);
+    els.lbImgWrap.parentElement.scrollTop = 0;
     els.lbImg.referrerPolicy = "no-referrer";
     els.lbImg.src = fig.image;
     els.lbImg.alt = fig.title;
@@ -1912,17 +1966,59 @@
     "error",
     (e) => {
       const img = e.target;
-      if (!img || img.tagName !== "IMG" || img.dataset.fallbackDone) return;
-      img.dataset.fallbackDone = "1";
+      if (!img || img.tagName !== "IMG" || !img.isConnected) return;
+      const idx = img.closest("[data-open-idx]")?.dataset.openIdx;
+      const alternate = state.filtered[idx]?.highres;
+      if (!img.dataset.original && alternate && alternate !== img.src) {
+        img.dataset.original = img.src;
+        img.src = alternate;
+        return;
+      }
       const fb = document.createElement("div");
       fb.className = "fig-img-fallback";
       fb.textContent = img.getAttribute("data-fallback-lbl") || "CNS Figure";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "mini-btn";
+      retry.textContent = t("mobile.retry");
+      retry.addEventListener("click", (event) => {
+        event.stopPropagation();
+        fb.replaceWith(img);
+        img.src = img.dataset.original || img.src;
+        delete img.dataset.original;
+      });
+      fb.append(retry);
       img.replaceWith(fb);
     },
     true
   );
 
   // Header & Console event wiring
+  function closeSheet() {
+    if (sheet.close) sheet.close();
+    else {
+      sheet.removeAttribute("open");
+      mobileFilters.focus();
+      sheet.dispatchEvent(new Event("close"));
+    }
+  }
+  menu.addEventListener("click", () => setMenu(!header.classList.contains("menu-open")));
+  mobileFilters.addEventListener("click", () => {
+    if (sheet.showModal) sheet.showModal();
+    else sheet.setAttribute("open", "");
+    sheet.querySelector(".sheet-body").scrollTop = 0;
+  });
+  document.getElementById("sheet-close").addEventListener("click", closeSheet);
+  document.getElementById("show-figures").addEventListener("click", closeSheet);
+  sheet.addEventListener("click", (event) => {
+    if (event.target === sheet) closeSheet();
+  });
+  sheet.addEventListener("close", () => {
+    if (compactScreen.matches) window.scrollTo(0, header.offsetHeight);
+  });
+  if (compactScreen.addEventListener) compactScreen.addEventListener("change", syncViewport);
+  else compactScreen.addListener(syncViewport);
+  syncViewport();
   if (els.sectionTabs) {
     els.sectionTabs.querySelectorAll(".section-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchSection(btn.getAttribute("data-section")));
@@ -1942,6 +2038,7 @@
     btn.addEventListener("click", () => {
       const qFam = btn.getAttribute("data-quick-family");
       const qTier = btn.getAttribute("data-quick-tier");
+      if (compactScreen.matches) setMenu(false);
       if (qFam === "all") {
         state.family = "all";
         state.tier = "all";
@@ -2027,8 +2124,9 @@
   els.lbNext.addEventListener("click", () => {
     if (state.lbIndex >= 0 && state.lbIndex + 1 < state.filtered.length) openLightbox(state.lbIndex + 1);
   });
-  els.lbZoom.addEventListener("click", () => els.lbImgWrap.classList.toggle("zoomed"));
-  els.lbImg.addEventListener("click", () => els.lbImgWrap.classList.toggle("zoomed"));
+  const toggleZoom = () => setImageZoom(!els.lbImgWrap.classList.contains("zoomed"));
+  els.lbZoom.addEventListener("click", toggleZoom);
+  els.lbImg.addEventListener("click", toggleZoom);
 
   if (els.lbSaveBtn) {
     els.lbSaveBtn.addEventListener("click", () => {

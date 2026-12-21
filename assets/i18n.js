@@ -1,5 +1,14 @@
 window.I18N = {
   zh: {
+    "mobile.hero": "论文主图",
+    "mobile.results": "实验结果图",
+    "mobile.filters": "筛选",
+    "mobile.options": "筛选与排序",
+    "mobile.show": "查看图片",
+    "mobile.search": "搜索论文、作者、DOI…",
+    "mobile.zoom": "放大",
+    "mobile.fit": "适应屏幕",
+    "mobile.retry": "重新加载图片",
     "header.coveragePill": "CNS 正刊全量 + OA · 月更",
     "tagline": "Cell · Nature · Science 正刊与子刊 · 论文主图与实验结果大图灵感画廊",
     "tagline.short": "Cell · Nature · Science 全学科论文主图与实验结果大图灵感库（Fig. 1–6 · 配色直取）",
@@ -147,6 +156,15 @@ window.I18N = {
     "curated.role.background": "底色"
   },
   en: {
+    "mobile.hero": "Main figures",
+    "mobile.results": "Results",
+    "mobile.filters": "Filters",
+    "mobile.options": "Filter & sort",
+    "mobile.show": "View figures",
+    "mobile.search": "Title, author, DOI…",
+    "mobile.zoom": "Zoom in",
+    "mobile.fit": "Fit to screen",
+    "mobile.retry": "Retry image",
     "header.coveragePill": "CNS Full + OA · Monthly",
     "tagline": "All-Discipline Cell / Nature / Science Flagship & Sub-Journals · Hero & Experimental Result Figures",
     "tagline.short": "Cell · Nature · Science Scientific Hero & Experimental Result Figures Workbench (Fig. 1–6)",
