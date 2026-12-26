@@ -217,9 +217,28 @@
   }
   rebuildIndexes();
 
+  function detectInitialLang() {
+    try {
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      if (qp === "en" || qp === "zh") return qp;
+    } catch (_) {}
+    const saved = safeLsGet("cns_lang", "") || safeLsGet("ncs_lang", "");
+    if (saved === "en" || saved === "zh") return saved;
+    try {
+      const langs =
+        Array.isArray(navigator.languages) && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || ""];
+      const primary = String(langs[0] || "").toLowerCase();
+      if (primary.startsWith("zh")) return "zh";
+      if (primary) return "en";
+    } catch (_) {}
+    return "zh";
+  }
+
   const savedLayout = safeLsGet("cns_layout", "") || safeLsGet("ncs_layout", "");
   const state = {
-    lang: safeLsGet("cns_lang", "") || safeLsGet("ncs_lang", "") || "zh",
+    lang: detectInitialLang(),
     theme: safeLsGet("cns_theme", "") || safeLsGet("ncs_theme", "") || "light",
     layout: LAYOUT_MODES.includes(savedLayout) ? savedLayout : "masonry",
     filtersCollapsed: safeLsGet("cns_filters_collapsed", "0") === "1",
