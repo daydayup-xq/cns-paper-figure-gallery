@@ -36,15 +36,42 @@ Before drawing your paper's Figure 1 or experimental result plates, see how Cell
 Covers both Hero Figures (`Fig. 1 / GA`) and Experimental Result Plates (`Fig. 2–4`), with multi-dimensional filtering, extracted 5-color palettes, and **drop-the-URL AI figure search**. Pure static, zero build, works offline.
 
 [🌐 Live Gallery](https://daydayup-xq.github.io/cns-paper-figure-gallery/) ·
+[⚡ Companion: CNS Skills](https://github.com/daydayup-xq/cns-skills) ·
 [🤖 Drop URL to AI](#-drop-the-url-to-any-ai-to-find-cns-reference-figures) ·
 [🎨 Color Palettes](#-scientific-color-palettes) ·
 [🤖 Static Agent API](#-static-agent-api-beta) ·
 [📊 Dataset Scale](#-dataset-scale) ·
-[🧭 Visual Patterns](#-visual-patterns) ·
-[🚀 Quick Start](#-quick-start) ·
+[📺 Tutorials & Community](#-video-tutorials--community) ·
 [♡ Support the Author](#-support-the-author)
 
 </div>
+
+> **⚡ Companion Open-Source Suite · [CNS Skills (MIT)](https://github.com/daydayup-xq/cns-skills)** ([Website ↗](https://daydayup-xq.github.io/cns-skills/)): After picking a CNS layout and extracted HEX palette here, let Claude Code, Codex, Antigravity, or Cursor draw **exact-millimeter Nature / Cell / Science vector figures (PDF/SVG/PNG & editable PPTX)**, manage long-horizon experiments, and draft manuscripts — paste `https://github.com/daydayup-xq/cns-skills` into your agent for a one-sentence install!
+
+---
+
+## 🤖 Drop the URL to Any AI to Find CNS Reference Figures
+
+You don't need to memorize API endpoints — **simply paste the homepage URL into ChatGPT, Claude, Codex, Kimi, or DeepSeek and describe the figure you want**:
+
+- **Default homepage URL (recommended)**: `https://daydayup-xq.github.io/cns-paper-figure-gallery/`  
+  The homepage embeds `llms.txt`, `manifest.json`, JSON-LD `SearchAction`, and `<noscript>` discovery links so AI fetchers automatically route to tiny `<100 KB` JSON shards instead of loading multi-MB frontend bundles.
+- **Direct 1-step URLs** (for agents fetching raw text/JSON or driving a JS browser):
+  - LLM entry guide (no JS required): `https://daydayup-xq.github.io/cns-paper-figure-gallery/llms.txt`
+  - JS-browser JSON search endpoint: `https://daydayup-xq.github.io/cns-paper-figure-gallery/agent.html?q=umap&format=json`
+
+### Copy-Paste Prompt Examples
+
+1. **Find Hero `Fig. 1` architecture / pipeline references**:
+   > Using `https://daydayup-xq.github.io/cns-paper-figure-gallery/`, find 5 *Nature* or *Science* flagship `Fig. 1` pipeline/architecture plates in `ai-comp`. Return high-res image URLs, extracted HEX palettes, and layout takeaways.
+2. **Find `Fig. 2–4` experimental result plates (e.g. UMAP / heatmaps / batteries / perovskites)**:
+   > Using `https://daydayup-xq.github.io/cns-paper-figure-gallery/`, find 5 experimental result plates (`results`) featuring `UMAP` or heatmaps, plus perovskite solar/battery references, ranked by flagship tier and latest date.
+3. **Filter by discipline + color family and generate plotting code**:
+   > Pick a `mat-chem` reference in the `blue-teal` color family from `https://daydayup-xq.github.io/cns-paper-figure-gallery/`, explain its panel hierarchy, and write ready-to-run `matplotlib` / `ggplot2` plotting code matching its palette.
+
+> Looking for shard templates, enum IDs, or the zero-dependency CLI (`scripts/search_figures.py`)? See [Full Static Agent API & CLI Reference ↓](#-static-agent-api-beta).
+
+---
 
 ## 🤝 Sponsor Partners
 
@@ -88,29 +115,6 @@ Thanks to our sponsor partner supporting scientific writing and figure creation 
 - **Bilingual (中 / EN), Themes & Shareable URLs**: Instant Chinese/English toggle, Light/Dark modes, and live URL query sync (e.g., `?section=results&family=nature&pattern=omics-matrix`).
 - **Drop-URL AI Fast Search**: Ships with `llms.txt` auto-discovery, `manifest.json`, 1-hop facet/topic shards (`<100 KB`), a 2-hop inverted index over the full library, and `agent.html?q=...&format=json`, so pasting the gallery URL into any AI assistant retrieves exact CNS reference plates and HEX palettes in 1–2 hops.
 - **Official Publisher & PMC CDNs**: Full coverage of *Nature* flagship research articles alongside Open Access coverage across *Cell*, *Science*, and sub-journals; all figures link directly to Elsevier, Springer Nature, and AWS Open Data `pmc-oa-opendata` CDNs with complete DOI, PMCID, and source attribution.
-
----
-
-## 🤖 Drop the URL to Any AI to Find CNS Reference Figures
-
-You don't need to memorize API endpoints — **simply paste the homepage URL into ChatGPT, Claude, Codex, Kimi, or DeepSeek and describe the figure you want**:
-
-- **Default homepage URL (recommended)**: `https://daydayup-xq.github.io/cns-paper-figure-gallery/`  
-  The homepage embeds `llms.txt`, `manifest.json`, JSON-LD `SearchAction`, and `<noscript>` discovery links so AI fetchers automatically route to tiny `<100 KB` JSON shards instead of loading multi-MB frontend bundles.
-- **Direct 1-step URLs** (for agents fetching raw text/JSON or driving a JS browser):
-  - LLM entry guide (no JS required): `https://daydayup-xq.github.io/cns-paper-figure-gallery/llms.txt`
-  - JS-browser JSON search endpoint: `https://daydayup-xq.github.io/cns-paper-figure-gallery/agent.html?q=umap&format=json`
-
-### Copy-Paste Prompt Examples
-
-1. **Find Hero `Fig. 1` architecture / pipeline references**:
-   > Using `https://daydayup-xq.github.io/cns-paper-figure-gallery/`, find 5 *Nature* or *Science* flagship `Fig. 1` pipeline/architecture plates in `ai-comp`. Return high-res image URLs, extracted HEX palettes, and layout takeaways.
-2. **Find `Fig. 2–4` experimental result plates (e.g. UMAP / heatmaps / batteries / perovskites)**:
-   > Using `https://daydayup-xq.github.io/cns-paper-figure-gallery/`, find 5 experimental result plates (`results`) featuring `UMAP` or heatmaps, plus perovskite solar/battery references, ranked by flagship tier and latest date.
-3. **Filter by discipline + color family and generate plotting code**:
-   > Pick a `mat-chem` reference in the `blue-teal` color family from `https://daydayup-xq.github.io/cns-paper-figure-gallery/`, explain its panel hierarchy, and write ready-to-run `matplotlib` / `ggplot2` plotting code matching its palette.
-
-> Looking for shard templates, enum IDs, or the zero-dependency CLI (`scripts/search_figures.py`)? See [Full Static Agent API & CLI Reference ↓](#-static-agent-api-beta).
 
 ---
 
@@ -363,6 +367,21 @@ Browse the full continuously updated collection on the [Live Gallery](https://da
 
 </details>
 
+## 📺 Video Tutorials & Community
+
+- **Monthly CNS Figure Teardowns & AI Workflows (Douyin)**: Follow **[晓庆在学习（读博版）↗](https://www.douyin.com/user/MS4wLjABAAAAJ1JAmqyZ45QsjJGThwosaf_tHrKzCD_ygkWyB-0I1no)**
+- **Companion Open-Source Suite (MIT)**: **[CNS Skills (`daydayup-xq/cns-skills`) ↗](https://github.com/daydayup-xq/cns-skills)** · **[Live Website ↗](https://daydayup-xq.github.io/cns-skills/)** — pairs natively with this gallery to produce publication-grade Fig. 1 and composite result figures.
+- **Suggest Journals or Palettes**: Open a [GitHub Issue](https://github.com/daydayup-xq/cns-paper-figure-gallery/issues) anytime.
+
+<!-- Optional QR code slots: drop docs/douyin-qr.png and docs/wechat-group-qr.png and uncomment below:
+<table>
+  <tr>
+    <td align="center"><b>Video Tutorials (Douyin)</b><br><img src="docs/douyin-qr.png" width="200" alt="Douyin QR"></td>
+    <td align="center"><b>Research Figure Community</b><br><img src="docs/wechat-group-qr.png" width="200" alt="WeChat Group QR"></td>
+  </tr>
+</table>
+-->
+
 ## ♡ Support the Author
 
 ### Buy the Author a Coffee ☕
@@ -379,6 +398,16 @@ If this gallery helped you find figure layout and color palette inspiration, fee
 <sub>Click the WeChat QR code to view full size, or visit the web <a href="https://daydayup-xq.github.io/cns-paper-figure-gallery/support.html">Support Page ↗</a>.</sub>
 
 Tips are completely voluntary and any amount is appreciated. Starring on GitHub, sharing with colleagues, and opening issues help just as much!
+
+## ⭐ Star History
+
+<a href="https://www.star-history.com/#daydayup-xq/cns-paper-figure-gallery&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=daydayup-xq/cns-paper-figure-gallery&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=daydayup-xq/cns-paper-figure-gallery&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=daydayup-xq/cns-paper-figure-gallery&type=Date" />
+ </picture>
+</a>
 
 ## 🙏 Acknowledgments
 
