@@ -17,9 +17,9 @@
 
 [![Website](https://img.shields.io/website?down_color=lightgrey&label=Gallery&up_color=blue&up_message=online&url=https://daydayup-xq.github.io/cns-paper-figure-gallery/)](https://daydayup-xq.github.io/cns-paper-figure-gallery/)
 <!-- AUTO:BADGES:START -->
-![Hero Figures](https://img.shields.io/badge/hero%20figures-8%2C270-orange)
-[![Result Figures](https://img.shields.io/badge/result%20plates-4%2C778-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
-![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-4661%C2%B72957%C2%B7652-gold)
+![Hero Figures](https://img.shields.io/badge/hero%20figures-8%2C770-orange)
+[![Result Figures](https://img.shields.io/badge/result%20plates-5%2C078-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
+![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-4842%C2%B73276%C2%B7652-gold)
 [![Curated Palettes](https://img.shields.io/badge/curated%20palettes-10-teal)](#-agent-静态接口beta)
 ![Journals](https://img.shields.io/badge/journals-Cell%C2%B7Nature%C2%B7Science%20(68)-purple)
 ![Years](https://img.shields.io/badge/years-2024--2026-success)
@@ -121,46 +121,46 @@
 ## 📊 收录规模
 
 <!-- AUTO:SCALE:START -->
-当前全库共收录 **8,270 张论文主图（Fig. 1 / GA）** 与 **4,778 张正刊与核心大子刊实验结果大图（Fig. 2–4）**，涵盖 2024–2026 年（*Nature* 正刊全量 + 其余期刊 Open Access），覆盖配置中的全部 **68 本** CNS 正刊与子刊（数据更新于 `2026-12-08`）：
+当前全库共收录 **8,770 张论文主图（Fig. 1 / GA）** 与 **5,078 张正刊与核心大子刊实验结果大图（Fig. 2–4）**，涵盖 2024–2026 年（*Nature* 正刊全量 + 其余期刊 Open Access），覆盖配置中的全部 **68 本** CNS 正刊与子刊（数据更新于 `2027-01-01`）：
 
 | 出版体系 | 2024 | 2025 | 2026 | 主图合计 | ★ 三大正刊 | 核心专刊大子刊 | 综合 / 小子刊 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 🟢 **Cell Press** | 389 | 541 | 1,110 | **2,040** | 888 | 1,122（21 本） | 30（*iScience* / *Cell Rep*） |
-| 🔴 **Nature Portfolio** | 1,185 | 1,726 | 2,502 | **5,413** | 3,622 | 1,761（36 本） | 30（*Nat Commun*） |
-| 🔵 **Science Family** | 277 | 293 | 247 | **817** | 151 | 74（4 本） | 592（*Sci Adv*） |
-| **总计** | **1,851** | **2,560** | **3,859** | **8,270** | **4,661** | **2,957** | **652** |
+| 🟢 **Cell Press** | 389 | 554 | 1,326 | **2,269** | 976 | 1,263（21 本） | 30（*iScience* / *Cell Rep*） |
+| 🔴 **Nature Portfolio** | 1,185 | 1,745 | 2,749 | **5,679** | 3,713 | 1,936（36 本） | 30（*Nat Commun*） |
+| 🔵 **Science Family** | 277 | 294 | 251 | **822** | 153 | 77（4 本） | 592（*Sci Adv*） |
+| **总计** | **1,851** | **2,593** | **4,326** | **8,770** | **4,842** | **3,276** | **652** |
 
 ### 实验结果图（Fig. 2–4 正刊与核心大子刊）
 
-收录正刊 **2,378 张** + 核心专刊大子刊 **2,400 张**，覆盖 **64 本** CNS 正刊与核心大子刊：
+收录正刊 **2,653 张** + 核心专刊大子刊 **2,425 张**，覆盖 **64 本** CNS 正刊与核心大子刊：
 
 | 结果图视觉范式 | 🟢 Cell | 🔴 Nature | 🔵 Science | 合计 | 直达浏览 |
 |---|---:|---:|---:|---:|---|
-| 📈 **定量统计与性能评测** (`quantitative-benchmark`) | 529 | 900 | 193 | **1,622** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
-| 🧬 **高维组学与矩阵网络** (`omics-matrix`) | 322 | 347 | 125 | **794** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
-| 🔬 **显微成像与材料表征** (`imaging-characterization`) | 406 | 630 | 156 | **1,192** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
-| 🧊 **三维结构与分子构象** (`structural-molecular`) | 65 | 138 | 71 | **274** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
-| 🗺️ **空间图谱与时空演化** (`spatial-system`) | 93 | 343 | 21 | **457** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
-| ⚙️ **机制验证与理论模型** (`mechanism-validation`) | 185 | 190 | 64 | **439** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
-| **总计** | **1,600** | **2,548** | **630** | **4,778** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
+| 📈 **定量统计与性能评测** (`quantitative-benchmark`) | 583 | 927 | 213 | **1,723** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
+| 🧬 **高维组学与矩阵网络** (`omics-matrix`) | 371 | 349 | 133 | **853** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
+| 🔬 **显微成像与材料表征** (`imaging-characterization`) | 450 | 649 | 171 | **1,270** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
+| 🧊 **三维结构与分子构象** (`structural-molecular`) | 78 | 142 | 75 | **295** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
+| 🗺️ **空间图谱与时空演化** (`spatial-system`) | 103 | 351 | 23 | **477** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
+| ⚙️ **机制验证与理论模型** (`mechanism-validation`) | 201 | 193 | 66 | **460** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
+| **总计** | **1,786** | **2,611** | **681** | **5,078** | [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
 
 ### 按学科方向划分
 
 | 学科方向 | 数量 | 占比 | 核心覆盖方向与示例链接 |
 |---|---:|---:|---|
-| 🧬 **生命科学与医学** (`bio-med`) | **4,693** | 56.7% | 结构生物、免疫肿瘤、神经科学、单细胞、临床医学 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=bio-med) |
-| ⚛️ **物理、光学与工程** (`phys-eng`) | **1,163** | 14.1% | 量子信息、光子学、柔性电子、机器人、天体物理 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=phys-eng) |
-| 🧪 **材料与化学纳米** (`mat-chem`) | **802** | 9.7% | 有机/无机合成、纳米催化、MOF/COF、高分子与器件化学 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=mat-chem) |
-| ⚡ **能源、地球与环境** (`energy-env`) | **791** | 9.6% | 二次电池、光伏催化、气候变化、水资源与可持续发展 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=energy-env) |
-| 🤖 **AI 与计算科学** (`ai-comp`) | **523** | 6.3% | 科学基础模型、AI4Science、生物信息算法、计算神经 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=ai-comp) |
-| 🌐 **交叉与行为社会** (`inter-soc`) | **298** | 3.6% | 人类行为、心理学、心理健康、城市系统与交叉学科 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=inter-soc) |
+| 🧬 **生命科学与医学** (`bio-med`) | **5,014** | 57.2% | 结构生物、免疫肿瘤、神经科学、单细胞、临床医学 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=bio-med) |
+| ⚛️ **物理、光学与工程** (`phys-eng`) | **1,198** | 13.7% | 量子信息、光子学、柔性电子、机器人、天体物理 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=phys-eng) |
+| 🧪 **材料与化学纳米** (`mat-chem`) | **854** | 9.7% | 有机/无机合成、纳米催化、MOF/COF、高分子与器件化学 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=mat-chem) |
+| ⚡ **能源、地球与环境** (`energy-env`) | **837** | 9.5% | 二次电池、光伏催化、气候变化、水资源与可持续发展 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=energy-env) |
+| 🤖 **AI 与计算科学** (`ai-comp`) | **556** | 6.3% | 科学基础模型、AI4Science、生物信息算法、计算神经 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=ai-comp) |
+| 🌐 **交叉与行为社会** (`inter-soc`) | **311** | 3.5% | 人类行为、心理学、心理健康、城市系统与交叉学科 · [浏览 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=inter-soc) |
 
 <details>
 <summary>📚 <strong>展开查看全部 68 本已收录期刊明细</strong></summary>
 
-- **🟢 Cell 系列（24 本 · 2,040 张）**：*Cell* (888) · *Patterns* (107) · *Cancer Cell* (82) · *Cell Reports Medicine* (78) · *Cell Systems* (67) · *Molecular Cell* (67) · *Immunity* (66) · *Cell Genomics* (65) · *Neuron* (64) · *Current Biology* (62) · *Cell Chemical Biology* (60) · *Cell Stem Cell* (60) · *Med* (57) · *Cell Host & Microbe* (56) · *Developmental Cell* (53) · *Cell Metabolism* (43) · *Structure* (35) · *Chem* (30) · *Device* (28) · *iScience* (28) · *Joule* (21) · *Matter* (11) · *One Earth* (10) · *Cell Reports* (2)
-- **🔴 Nature 系列（38 本 · 5,413 张）**：*Nature* (3,622) · *Nature Methods* (133) · *Nature Medicine* (109) · *Nature Physics* (100) · *Nature Human Behaviour* (89) · *Nature Machine Intelligence* (76) · *Nature Chemistry* (68) · *Nature Aging* (58) · *Nature Mental Health* (57) · *Nature Astronomy* (56) · *Nature Genetics* (56) · *Nature Structural & Molecular Biology* (55) · *Nature Ecology & Evolution* (54) · *Nature Photonics* (54) · *Nature Chemical Biology* (52) · *Nature Geoscience* (52) · *Nature Materials* (46) · *Nature Climate Change* (45) · *Nature Microbiology* (45) · *Nature Nanotechnology* (45) · *Nature Plants* (42) · *Nature Cities* (37) · *Nature Computational Science* (34) · *Nature Neuroscience* (34) · *Nature Sustainability* (34) · *Nature Energy* (33) · *Nature Cancer* (31) · *Nature Cardiovascular Research* (31) · *Nature Cell Biology* (31) · *Nature Electronics* (31) · *Nature Catalysis* (30) · *Nature Communications* (30) · *Nature Synthesis* (30) · *Nature Biotechnology* (27) · *Nature Food* (25) · *Nature Immunology* (25) · *Nature Water* (21) · *Nature Biomedical Engineering* (15)
-- **🔵 Science 系列（6 本 · 817 张）**：*Science Advances* (592) · *Science* (151) · *Science Translational Medicine* (35) · *Science Immunology* (31) · *Science Signaling* (7) · *Science Robotics* (1)
+- **🟢 Cell 系列（24 本 · 2,269 张）**：*Cell* (976) · *Patterns* (114) · *Cancer Cell* (91) · *Cell Reports Medicine* (87) · *Cell Systems* (76) · *Molecular Cell* (76) · *Immunity* (75) · *Cell Genomics* (74) · *Neuron* (73) · *Current Biology* (71) · *Cell Chemical Biology* (68) · *Cell Stem Cell* (67) · *Med* (65) · *Cell Host & Microbe* (64) · *Developmental Cell* (61) · *Cell Metabolism* (52) · *Structure* (43) · *Chem* (35) · *Device* (29) · *iScience* (28) · *Joule* (21) · *Matter* (11) · *One Earth* (10) · *Cell Reports* (2)
+- **🔴 Nature 系列（38 本 · 5,679 张）**：*Nature* (3,713) · *Nature Methods* (139) · *Nature Medicine* (115) · *Nature Physics* (104) · *Nature Human Behaviour* (92) · *Nature Machine Intelligence* (81) · *Nature Chemistry* (73) · *Nature Aging* (64) · *Nature Genetics* (61) · *Nature Mental Health* (61) · *Nature Structural & Molecular Biology* (60) · *Nature Astronomy* (59) · *Nature Ecology & Evolution* (59) · *Nature Photonics* (58) · *Nature Chemical Biology* (57) · *Nature Geoscience* (57) · *Nature Materials* (51) · *Nature Climate Change* (50) · *Nature Microbiology* (50) · *Nature Nanotechnology* (50) · *Nature Plants* (47) · *Nature Cities* (41) · *Nature Computational Science* (39) · *Nature Neuroscience* (39) · *Nature Sustainability* (39) · *Nature Energy* (38) · *Nature Cancer* (36) · *Nature Cardiovascular Research* (36) · *Nature Cell Biology* (36) · *Nature Electronics* (36) · *Nature Catalysis* (35) · *Nature Synthesis* (35) · *Nature Biotechnology* (32) · *Nature Communications* (30) · *Nature Food* (30) · *Nature Immunology* (30) · *Nature Water* (26) · *Nature Biomedical Engineering* (20)
+- **🔵 Science 系列（6 本 · 822 张）**：*Science Advances* (592) · *Science* (153) · *Science Translational Medicine* (36) · *Science Immunology* (32) · *Science Signaling* (8) · *Science Robotics* (1)
 
 </details>
 <!-- AUTO:SCALE:END -->
@@ -174,11 +174,11 @@
 <!-- AUTO:PATTERNS:START -->
 | 标签 | 数量 | 含义与构图参考场景 | 直达筛选 |
 |---|---:|---|---|
-| 🎯 `graphical-abstract` | **481** | 单图视觉摘要（GA），用一眼看懂的概览凝练研究核心发现（含 Cell 系 `fx1` 摘要图） | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=graphical-abstract) |
-| 🔬 `mechanism` | **1,607** | 分子结合机制、催化循环、细胞或神经信号通路示意图 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
-| 📐 `pipeline` | **989** | 端到端实验路线、系统架构、AI 模型流程或研究框架图 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
-| 📊 `multipanel` | **4,196** | 典型顶刊 `Fig. 1` 发现总览：概念引出与核心实验曲线/表征并排组合 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
-| 🗺️ `characterization` | **997** | 冷冻电镜分子结构、空间转录组全景图谱、材料表征及地理分布 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
+| 🎯 `graphical-abstract` | **563** | 单图视觉摘要（GA），用一眼看懂的概览凝练研究核心发现（含 Cell 系 `fx1` 摘要图） | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=graphical-abstract) |
+| 🔬 `mechanism` | **1,697** | 分子结合机制、催化循环、细胞或神经信号通路示意图 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
+| 📐 `pipeline` | **1,060** | 端到端实验路线、系统架构、AI 模型流程或研究框架图 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
+| 📊 `multipanel` | **4,413** | 典型顶刊 `Fig. 1` 发现总览：概念引出与核心实验曲线/表征并排组合 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
+| 🗺️ `characterization` | **1,037** | 冷冻电镜分子结构、空间转录组全景图谱、材料表征及地理分布 | [筛选 ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
 <!-- AUTO:PATTERNS:END -->
 
 ---

@@ -17,9 +17,9 @@ Individuals and organizations are welcome to support ongoing figure curation, au
 
 [![Website](https://img.shields.io/website?down_color=lightgrey&label=Gallery&up_color=blue&up_message=online&url=https://daydayup-xq.github.io/cns-paper-figure-gallery/)](https://daydayup-xq.github.io/cns-paper-figure-gallery/)
 <!-- AUTO:BADGES:START -->
-![Hero Figures](https://img.shields.io/badge/hero%20figures-8%2C270-orange)
-[![Result Figures](https://img.shields.io/badge/result%20plates-4%2C778-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
-![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-4661%C2%B72957%C2%B7652-gold)
+![Hero Figures](https://img.shields.io/badge/hero%20figures-8%2C770-orange)
+[![Result Figures](https://img.shields.io/badge/result%20plates-5%2C078-blue)](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results)
+![Flagship·Subjournal·OA](https://img.shields.io/badge/Flagship%C2%B7Sub%C2%B7OA-4842%C2%B73276%C2%B7652-gold)
 [![Curated Palettes](https://img.shields.io/badge/curated%20palettes-10-teal)](#-static-agent-api-beta)
 ![Journals](https://img.shields.io/badge/journals-Cell%C2%B7Nature%C2%B7Science%20(68)-purple)
 ![Years](https://img.shields.io/badge/years-2024--2026-success)
@@ -121,46 +121,46 @@ Thanks to our sponsor partner supporting scientific writing and figure creation 
 ## 📊 Dataset Scale
 
 <!-- AUTO:SCALE:START -->
-Currently indexing **8,270 Hero figures (Fig. 1 / GA)** and **4,778 Flagship & Major Sub-journal Experimental Result plates (Fig. 2–4)** from **2024–2026** (full *Nature* flagship coverage + Open Access across *Cell*, *Science*, and sub-journals), covering all **68 / 68** curated CNS flagship and sub-journals (last updated `2026-12-08`):
+Currently indexing **8,770 Hero figures (Fig. 1 / GA)** and **5,078 Flagship & Major Sub-journal Experimental Result plates (Fig. 2–4)** from **2024–2026** (full *Nature* flagship coverage + Open Access across *Cell*, *Science*, and sub-journals), covering all **68 / 68** curated CNS flagship and sub-journals (last updated `2027-01-01`):
 
 | Publisher Family | 2024 | 2025 | 2026 | Total Figures | ★ Flagships | Major Sub-journals | Broad OA Sub-journals |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 🟢 **Cell Press** | 389 | 541 | 1,110 | **2,040** | 888 | 1,122 (21 titles) | 30 (*iScience* / *Cell Rep*) |
-| 🔴 **Nature Portfolio** | 1,185 | 1,726 | 2,502 | **5,413** | 3,622 | 1,761 (36 titles) | 30 (*Nat Commun*) |
-| 🔵 **Science Family** | 277 | 293 | 247 | **817** | 151 | 74 (4 titles) | 592 (*Sci Adv*) |
-| **Total** | **1,851** | **2,560** | **3,859** | **8,270** | **4,661** | **2,957** | **652** |
+| 🟢 **Cell Press** | 389 | 554 | 1,326 | **2,269** | 976 | 1,263 (21 titles) | 30 (*iScience* / *Cell Rep*) |
+| 🔴 **Nature Portfolio** | 1,185 | 1,745 | 2,749 | **5,679** | 3,713 | 1,936 (36 titles) | 30 (*Nat Commun*) |
+| 🔵 **Science Family** | 277 | 294 | 251 | **822** | 153 | 77 (4 titles) | 592 (*Sci Adv*) |
+| **Total** | **1,851** | **2,593** | **4,326** | **8,770** | **4,842** | **3,276** | **652** |
 
 ### Experimental Result Figures (Fig. 2–4 Flagship & Major Sub-journals)
 
-Indexing **2,378** flagship + **2,400** major sub-journal plates across **64** CNS titles:
+Indexing **2,653** flagship + **2,425** major sub-journal plates across **64** CNS titles:
 
 | Result Visual Paradigm | 🟢 Cell | 🔴 Nature | 🔵 Science | Total | Browse |
 |---|---:|---:|---:|---:|---|
-| 📈 **Quantitative & Benchmark** (`quantitative-benchmark`) | 529 | 900 | 193 | **1,622** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
-| 🧬 **Omics, Matrix & Network** (`omics-matrix`) | 322 | 347 | 125 | **794** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
-| 🔬 **Imaging & Characterization** (`imaging-characterization`) | 406 | 630 | 156 | **1,192** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
-| 🧊 **3D Structure & Conformation** (`structural-molecular`) | 65 | 138 | 71 | **274** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
-| 🗺️ **Spatial & Spatiotemporal** (`spatial-system`) | 93 | 343 | 21 | **457** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
-| ⚙️ **Mechanism & Theory Validation** (`mechanism-validation`) | 185 | 190 | 64 | **439** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
-| **Total** | **1,600** | **2,548** | **630** | **4,778** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
+| 📈 **Quantitative & Benchmark** (`quantitative-benchmark`) | 583 | 927 | 213 | **1,723** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=quantitative-benchmark) |
+| 🧬 **Omics, Matrix & Network** (`omics-matrix`) | 371 | 349 | 133 | **853** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=omics-matrix) |
+| 🔬 **Imaging & Characterization** (`imaging-characterization`) | 450 | 649 | 171 | **1,270** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=imaging-characterization) |
+| 🧊 **3D Structure & Conformation** (`structural-molecular`) | 78 | 142 | 75 | **295** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=structural-molecular) |
+| 🗺️ **Spatial & Spatiotemporal** (`spatial-system`) | 103 | 351 | 23 | **477** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=spatial-system) |
+| ⚙️ **Mechanism & Theory Validation** (`mechanism-validation`) | 201 | 193 | 66 | **460** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results&pattern=mechanism-validation) |
+| **Total** | **1,786** | **2,611** | **681** | **5,078** | [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?section=results) |
 
 ### Breakdown by Discipline
 
 | Discipline | Count | Share | Scope & Quick Link |
 |---|---:|---:|---|
-| 🧬 **Life Sciences & Biomedical** (`bio-med`) | **4,693** | 56.7% | Structural biology, immunology, oncology, neuroscience, clinical & single-cell studies · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=bio-med) |
-| ⚛️ **Physics, Optics & Engineering** (`phys-eng`) | **1,163** | 14.1% | Quantum computing, photonics, flexible electronics, robotics, astronomy · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=phys-eng) |
-| 🧪 **Materials, Chemistry & Nano** (`mat-chem`) | **802** | 9.7% | Catalysis, synthesis, MOFs/COFs, polymers, nanoscience & device chemistry · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=mat-chem) |
-| ⚡ **Energy, Earth & Environment** (`energy-env`) | **791** | 9.6% | Batteries, photovoltaics, electrocatalysis, climate & sustainability · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=energy-env) |
-| 🤖 **AI & Computational Science** (`ai-comp`) | **523** | 6.3% | Foundation models, AI4Science, bioinformatics pipelines & scientific ML · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=ai-comp) |
-| 🌐 **Interdisciplinary & Society** (`inter-soc`) | **298** | 3.6% | Human behavior, mental health, urban systems & interdisciplinary science · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=inter-soc) |
+| 🧬 **Life Sciences & Biomedical** (`bio-med`) | **5,014** | 57.2% | Structural biology, immunology, oncology, neuroscience, clinical & single-cell studies · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=bio-med) |
+| ⚛️ **Physics, Optics & Engineering** (`phys-eng`) | **1,198** | 13.7% | Quantum computing, photonics, flexible electronics, robotics, astronomy · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=phys-eng) |
+| 🧪 **Materials, Chemistry & Nano** (`mat-chem`) | **854** | 9.7% | Catalysis, synthesis, MOFs/COFs, polymers, nanoscience & device chemistry · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=mat-chem) |
+| ⚡ **Energy, Earth & Environment** (`energy-env`) | **837** | 9.5% | Batteries, photovoltaics, electrocatalysis, climate & sustainability · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=energy-env) |
+| 🤖 **AI & Computational Science** (`ai-comp`) | **556** | 6.3% | Foundation models, AI4Science, bioinformatics pipelines & scientific ML · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=ai-comp) |
+| 🌐 **Interdisciplinary & Society** (`inter-soc`) | **311** | 3.5% | Human behavior, mental health, urban systems & interdisciplinary science · [Browse ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?discipline=inter-soc) |
 
 <details>
 <summary>📚 <strong>Expand to view all 68 covered journals</strong></summary>
 
-- **🟢 Cell Press (24 titles · 2,040 figures)**: *Cell* (888) · *Patterns* (107) · *Cancer Cell* (82) · *Cell Reports Medicine* (78) · *Cell Systems* (67) · *Molecular Cell* (67) · *Immunity* (66) · *Cell Genomics* (65) · *Neuron* (64) · *Current Biology* (62) · *Cell Chemical Biology* (60) · *Cell Stem Cell* (60) · *Med* (57) · *Cell Host & Microbe* (56) · *Developmental Cell* (53) · *Cell Metabolism* (43) · *Structure* (35) · *Chem* (30) · *Device* (28) · *iScience* (28) · *Joule* (21) · *Matter* (11) · *One Earth* (10) · *Cell Reports* (2)
-- **🔴 Nature Portfolio (38 titles · 5,413 figures)**: *Nature* (3,622) · *Nature Methods* (133) · *Nature Medicine* (109) · *Nature Physics* (100) · *Nature Human Behaviour* (89) · *Nature Machine Intelligence* (76) · *Nature Chemistry* (68) · *Nature Aging* (58) · *Nature Mental Health* (57) · *Nature Astronomy* (56) · *Nature Genetics* (56) · *Nature Structural & Molecular Biology* (55) · *Nature Ecology & Evolution* (54) · *Nature Photonics* (54) · *Nature Chemical Biology* (52) · *Nature Geoscience* (52) · *Nature Materials* (46) · *Nature Climate Change* (45) · *Nature Microbiology* (45) · *Nature Nanotechnology* (45) · *Nature Plants* (42) · *Nature Cities* (37) · *Nature Computational Science* (34) · *Nature Neuroscience* (34) · *Nature Sustainability* (34) · *Nature Energy* (33) · *Nature Cancer* (31) · *Nature Cardiovascular Research* (31) · *Nature Cell Biology* (31) · *Nature Electronics* (31) · *Nature Catalysis* (30) · *Nature Communications* (30) · *Nature Synthesis* (30) · *Nature Biotechnology* (27) · *Nature Food* (25) · *Nature Immunology* (25) · *Nature Water* (21) · *Nature Biomedical Engineering* (15)
-- **🔵 Science Family (6 titles · 817 figures)**: *Science Advances* (592) · *Science* (151) · *Science Translational Medicine* (35) · *Science Immunology* (31) · *Science Signaling* (7) · *Science Robotics* (1)
+- **🟢 Cell Press (24 titles · 2,269 figures)**: *Cell* (976) · *Patterns* (114) · *Cancer Cell* (91) · *Cell Reports Medicine* (87) · *Cell Systems* (76) · *Molecular Cell* (76) · *Immunity* (75) · *Cell Genomics* (74) · *Neuron* (73) · *Current Biology* (71) · *Cell Chemical Biology* (68) · *Cell Stem Cell* (67) · *Med* (65) · *Cell Host & Microbe* (64) · *Developmental Cell* (61) · *Cell Metabolism* (52) · *Structure* (43) · *Chem* (35) · *Device* (29) · *iScience* (28) · *Joule* (21) · *Matter* (11) · *One Earth* (10) · *Cell Reports* (2)
+- **🔴 Nature Portfolio (38 titles · 5,679 figures)**: *Nature* (3,713) · *Nature Methods* (139) · *Nature Medicine* (115) · *Nature Physics* (104) · *Nature Human Behaviour* (92) · *Nature Machine Intelligence* (81) · *Nature Chemistry* (73) · *Nature Aging* (64) · *Nature Genetics* (61) · *Nature Mental Health* (61) · *Nature Structural & Molecular Biology* (60) · *Nature Astronomy* (59) · *Nature Ecology & Evolution* (59) · *Nature Photonics* (58) · *Nature Chemical Biology* (57) · *Nature Geoscience* (57) · *Nature Materials* (51) · *Nature Climate Change* (50) · *Nature Microbiology* (50) · *Nature Nanotechnology* (50) · *Nature Plants* (47) · *Nature Cities* (41) · *Nature Computational Science* (39) · *Nature Neuroscience* (39) · *Nature Sustainability* (39) · *Nature Energy* (38) · *Nature Cancer* (36) · *Nature Cardiovascular Research* (36) · *Nature Cell Biology* (36) · *Nature Electronics* (36) · *Nature Catalysis* (35) · *Nature Synthesis* (35) · *Nature Biotechnology* (32) · *Nature Communications* (30) · *Nature Food* (30) · *Nature Immunology* (30) · *Nature Water* (26) · *Nature Biomedical Engineering* (20)
+- **🔵 Science Family (6 titles · 822 figures)**: *Science Advances* (592) · *Science* (153) · *Science Translational Medicine* (36) · *Science Immunology* (32) · *Science Signaling* (8) · *Science Robotics* (1)
 
 </details>
 <!-- AUTO:SCALE:END -->
@@ -174,11 +174,11 @@ Pattern tags classify figures by visual communication structure rather than rese
 <!-- AUTO:PATTERNS:START -->
 | Pattern Tag | Count | Description & Best Use Case | Filter Link |
 |---|---:|---|---|
-| 🎯 `graphical-abstract` | **481** | Single-panel visual overview summarizing key findings (including Cell Press `fx1` graphics) | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=graphical-abstract) |
-| 🔬 `mechanism` | **1,607** | Molecular pathways, catalytic cycles, cellular or neural signaling schematics | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
-| 📐 `pipeline` | **989** | Experimental workflows, computational architectures, model training pipelines | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
-| 📊 `multipanel` | **4,196** | Classic composite Figure 1 discovery overview blending conceptual hooks & key data plots | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
-| 🗺️ `characterization` | **997** | Cryo-EM structures, spatial transcriptomics atlases, microscopy & global maps | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
+| 🎯 `graphical-abstract` | **563** | Single-panel visual overview summarizing key findings (including Cell Press `fx1` graphics) | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=graphical-abstract) |
+| 🔬 `mechanism` | **1,697** | Molecular pathways, catalytic cycles, cellular or neural signaling schematics | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=mechanism) |
+| 📐 `pipeline` | **1,060** | Experimental workflows, computational architectures, model training pipelines | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=pipeline) |
+| 📊 `multipanel` | **4,413** | Classic composite Figure 1 discovery overview blending conceptual hooks & key data plots | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=multipanel) |
+| 🗺️ `characterization` | **1,037** | Cryo-EM structures, spatial transcriptomics atlases, microscopy & global maps | [Filter ↗](https://daydayup-xq.github.io/cns-paper-figure-gallery/?pattern=characterization) |
 <!-- AUTO:PATTERNS:END -->
 
 ---

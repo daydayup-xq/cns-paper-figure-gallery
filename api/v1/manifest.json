@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "updated_at": "2026-12-08T07:46:21Z",
+  "updated_at": "2027-01-01T10:23:32Z",
   "base_url": "https://daydayup-xq.github.io/cns-paper-figure-gallery",
   "name": "CNS Paper Figure Gallery",
   "description": "Static zero-auth fast-search API for Cell, Nature, Science Hero (Fig. 1 / GA) and Experimental Result (Fig. 2–4) figures.",
   "counts": {
-    "total": 13048,
-    "hero": 8270,
-    "results": 4778,
+    "total": 13848,
+    "hero": 8770,
+    "results": 5078,
     "curated": 10,
-    "linked_papers": 1685,
+    "linked_papers": 1776,
     "hero_journals": 68,
     "result_journals": 64
   },
@@ -26,9 +26,9 @@
     "terms_template": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/terms/{prefix2}.json",
     "docs_template": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/docs/{chunk:02d}.json",
     "docs_chunk_size": 200,
-    "docs_chunk_count": 66,
+    "docs_chunk_count": 70,
     "max_postings_per_term": 24,
-    "indexed_terms": 8497
+    "indexed_terms": 8869
   },
   "taxonomy": {
     "sections": [
@@ -111,63 +111,63 @@
   "facet_counts": {
     "hero": {
       "discipline": {
-        "ai-comp": 523,
-        "bio-med": 4693,
-        "energy-env": 791,
-        "inter-soc": 298,
-        "mat-chem": 802,
-        "phys-eng": 1163
+        "ai-comp": 556,
+        "bio-med": 5014,
+        "energy-env": 837,
+        "inter-soc": 311,
+        "mat-chem": 854,
+        "phys-eng": 1198
       },
       "pattern": {
-        "characterization": 997,
-        "graphical-abstract": 481,
-        "mechanism": 1607,
-        "multipanel": 4196,
-        "pipeline": 989
+        "characterization": 1037,
+        "graphical-abstract": 563,
+        "mechanism": 1697,
+        "multipanel": 4413,
+        "pipeline": 1060
       },
       "color": {
-        "amber-gold": 3195,
-        "blue-teal": 5656,
-        "green-emerald": 1875,
-        "neutral-contrast": 2785,
-        "purple-violet": 1615,
-        "red-coral": 3917
+        "amber-gold": 3412,
+        "blue-teal": 5991,
+        "green-emerald": 1993,
+        "neutral-contrast": 2947,
+        "purple-violet": 1697,
+        "red-coral": 4156
       },
       "family": {
-        "cell": 2040,
-        "nature": 5413,
-        "science": 817
+        "cell": 2269,
+        "nature": 5679,
+        "science": 822
       }
     },
     "results": {
       "discipline": {
-        "ai-comp": 199,
-        "bio-med": 3107,
-        "energy-env": 466,
+        "ai-comp": 202,
+        "bio-med": 3360,
+        "energy-env": 479,
         "inter-soc": 166,
-        "mat-chem": 472,
-        "phys-eng": 368
+        "mat-chem": 478,
+        "phys-eng": 393
       },
       "pattern": {
-        "imaging-characterization": 1192,
-        "mechanism-validation": 439,
-        "omics-matrix": 794,
-        "quantitative-benchmark": 1622,
-        "spatial-system": 457,
-        "structural-molecular": 274
+        "imaging-characterization": 1270,
+        "mechanism-validation": 460,
+        "omics-matrix": 853,
+        "quantitative-benchmark": 1723,
+        "spatial-system": 477,
+        "structural-molecular": 295
       },
       "color": {
-        "amber-gold": 1710,
-        "blue-teal": 3205,
-        "green-emerald": 1025,
-        "neutral-contrast": 1530,
-        "purple-violet": 1061,
-        "red-coral": 2433
+        "amber-gold": 1810,
+        "blue-teal": 3400,
+        "green-emerald": 1086,
+        "neutral-contrast": 1642,
+        "purple-violet": 1110,
+        "red-coral": 2591
       },
       "family": {
-        "cell": 1600,
-        "nature": 2548,
-        "science": 630
+        "cell": 1786,
+        "nature": 2611,
+        "science": 681
       }
     }
   },
@@ -182,128 +182,128 @@
   "top_topics": [
     {
       "slug": "schematic",
-      "total": 1305,
+      "total": 1382,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/schematic.json"
     },
     {
       "slug": "protein",
-      "total": 956,
+      "total": 1027,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/protein.json"
     },
     {
-      "slug": "cancer",
-      "total": 930,
-      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/cancer.json"
-    },
-    {
       "slug": "immune",
-      "total": 911,
+      "total": 996,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/immune.json"
     },
     {
+      "slug": "cancer",
+      "total": 988,
+      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/cancer.json"
+    },
+    {
       "slug": "tem-sem",
-      "total": 727,
+      "total": 779,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/tem-sem.json"
     },
     {
       "slug": "pathway",
-      "total": 722,
+      "total": 777,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/pathway.json"
     },
     {
       "slug": "brain",
-      "total": 668,
+      "total": 728,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/brain.json"
     },
     {
-      "slug": "tumor",
-      "total": 644,
-      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/tumor.json"
-    },
-    {
       "slug": "genomics",
-      "total": 636,
+      "total": 688,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/genomics.json"
     },
     {
-      "slug": "neuron",
-      "total": 617,
-      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/neuron.json"
+      "slug": "tumor",
+      "total": 673,
+      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/tumor.json"
     },
     {
       "slug": "rna",
-      "total": 615,
+      "total": 665,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/rna.json"
     },
     {
+      "slug": "neuron",
+      "total": 647,
+      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/neuron.json"
+    },
+    {
       "slug": "membrane",
-      "total": 571,
+      "total": 613,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/membrane.json"
     },
     {
       "slug": "single-cell",
-      "total": 550,
+      "total": 590,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/single-cell.json"
     },
     {
       "slug": "t-cell",
-      "total": 517,
+      "total": 566,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/t-cell.json"
     },
     {
       "slug": "behavior",
-      "total": 505,
+      "total": 538,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/behavior.json"
     },
     {
       "slug": "heatmap",
-      "total": 468,
+      "total": 495,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/heatmap.json"
     },
     {
       "slug": "dna",
-      "total": 451,
+      "total": 488,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/dna.json"
     },
     {
       "slug": "metabolism",
-      "total": 424,
+      "total": 464,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/metabolism.json"
     },
     {
       "slug": "virus",
-      "total": 391,
+      "total": 429,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/virus.json"
     },
     {
-      "slug": "network",
-      "total": 389,
-      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/network.json"
-    },
-    {
-      "slug": "quantum",
-      "total": 381,
-      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/quantum.json"
-    },
-    {
-      "slug": "epigenetics",
-      "total": 377,
-      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/epigenetics.json"
-    },
-    {
       "slug": "microbiome",
-      "total": 375,
+      "total": 412,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/microbiome.json"
     },
     {
+      "slug": "network",
+      "total": 405,
+      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/network.json"
+    },
+    {
+      "slug": "epigenetics",
+      "total": 400,
+      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/epigenetics.json"
+    },
+    {
+      "slug": "quantum",
+      "total": 393,
+      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/quantum.json"
+    },
+    {
       "slug": "transcriptomics",
-      "total": 334,
+      "total": 367,
       "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/transcriptomics.json"
     },
     {
-      "slug": "spectra",
-      "total": 329,
-      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/spectra.json"
+      "slug": "aging",
+      "total": 346,
+      "url": "https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/topics/aging.json"
     }
   ]
 }

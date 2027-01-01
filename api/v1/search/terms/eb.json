@@ -1,1 +1,1 @@
-{"schema_version":"1.1","prefix":"eb","chunk_size":200,"doc_url_template":"https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/docs/{chunk:02d}.json","terms":{"ebv":[8905,1079,1307,1421,2334,2822,2100,12645]}}
+{"schema_version":"1.1","prefix":"eb","chunk_size":200,"doc_url_template":"https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/search/docs/{chunk:02d}.json","terms":{"ebola":[225,1355,1363,10537,4919],"ebv":[9470,1179,1436,1568,1701,1702,1703,2508,3002,2271,13437]}}
